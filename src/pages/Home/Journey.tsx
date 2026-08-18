@@ -83,7 +83,7 @@ export default function Journey() {
   const currentStep = JOURNEY[activeStep] || JOURNEY[0];
 
   return (
-    <section className="journey has-aura" data-od-id="journey" id="journey">
+    <section className="journey has-aura fade" data-od-id="journey" id="journey">
       <div className="container journey-mast">
         <p className="eyebrow reveal">{t("journey_eyebrow")}</p>
         <h2 className="h2 reveal-blur" style={{ maxWidth: "26ch" }}>

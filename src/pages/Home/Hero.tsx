@@ -1,6 +1,8 @@
 /**
- * @fileoverview Hero section — visual header with Yasser's portrait framed by an
- * orbiting accent ring, ambient aurora backdrop, floating chips, and primary CTAs.
+ * @fileoverview Hero section — editorial header built around Yasser's portrait,
+ * the signature "journey line" stroke that flows down into the body, ambient
+ * sky glow, an identity arc strip (student → engineer → instructor), and CTAs.
+ * On scroll the layers move at different speeds for a subtle depth handoff.
  */
 
 import { useEffect, useRef } from "react";
@@ -14,8 +16,8 @@ export default function Hero() {
   const { t } = useSite();
   const visualRef = useRef<HTMLDivElement>(null);
 
-  // Subtle scroll parallax on the portrait column so the hero responds
-  // to scrolling while it hands off to the About section.
+  // Layered parallax: the portrait, the journey line, and the sky glow move at
+  // different speeds so the hero hands off to the body with a sense of depth.
   useEffect(() => {
     const reduceMotion =
       window.matchMedia &&
@@ -35,6 +37,19 @@ export default function Hero() {
           const tMax = Math.min(y * 0.16, 72);
           const frame = visual.querySelector<HTMLElement>(".portrait-frame");
           if (frame) frame.style.transform = `translateY(${tMax}px)`;
+
+          const hero = visual.closest<HTMLElement>(".hero-sec");
+          if (!hero) return;
+          const line = hero.querySelector<SVGElement>(".hero-line");
+          const aurora = hero.querySelector<HTMLElement>(".hero-aurora");
+          const lineY = Math.min(y * 0.06, 28);
+          const auroraY = Math.min(y * 0.1, 40);
+          if (line) {
+            // keep the RTL mirror (set in CSS) when the inline parallax applies
+            const rtl = document.documentElement.dir === "rtl";
+            line.style.transform = `translateY(${lineY}px)${rtl ? " scaleX(-1)" : ""}`;
+          }
+          if (aurora) aurora.style.transform = `translateY(${auroraY}px)`;
         });
       }
     };
@@ -44,10 +59,32 @@ export default function Hero() {
 
   return (
     <section className="hero-sec" data-od-id="hero" id="top">
+      {/* restrained sky glow — the "hope" wash, not a drifting blob pair */}
       <div className="hero-aurora" aria-hidden="true">
         <i className="hero-orb orb-a" />
-        <i className="hero-orb orb-b" />
       </div>
+
+      {/* signature journey line — emerges behind the portrait and flows down
+          into the body; mirrored in RTL so it always exits the portrait side */}
+      <svg
+        className="hero-line"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="jlineGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--accent-2)" />
+            <stop offset="1" stopColor="var(--accent)" />
+          </linearGradient>
+        </defs>
+        <path
+          className="hero-line-path"
+          d="M 1120 96 C 780 224, 470 460, 700 904"
+        />
+        <circle className="hero-line-node" cx="1120" cy="96" r="4.5" />
+      </svg>
+
       <div className="bg-grid" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
@@ -67,26 +104,22 @@ export default function Hero() {
             <a className="btn btn-primary btn-lg" href="#booking">
               {t("hero_cta")}
             </a>
-            <a
-              className="btn btn-ghost btn-lg btn-arrow btn-down"
-              href="#journey"
-            >
+            <a className="hero-link" href="#journey">
               {t("hero_secondary")}
+              <span className="arrow" aria-hidden="true">
+                ↓
+              </span>
             </a>
           </div>
-          <ul className="hero-mini hero-reveal">
-            <li>{t("mini_1")}</li>
-            <li>
-              <b>{t("mini_2")}</b>
-            </li>
-            <li>{t("mini_3")}</li>
-            <li>{t("mini_4")}</li>
-          </ul>
+          <div className="hero-arc hero-reveal" aria-hidden="true">
+            <b>{t("arc_student")}</b>
+            <i />
+            <b>{t("arc_engineer")}</b>
+            <i />
+            <b>{t("arc_instructor")}</b>
+          </div>
         </div>
         <div className="hero-visual" ref={visualRef}>
-          <div className="orbit-ring" aria-hidden="true">
-            <i className="orbit-node" />
-          </div>
           <div className="portrait-frame">
             <div className="portrait-glow" aria-hidden="true" />
             <div className="hero-ph">
@@ -101,15 +134,15 @@ export default function Hero() {
                 loading="eager"
               />
             </div>
-            <div className="chip chip-c1">
+            <div className="hero-caption">
               <span className="mono">&lt;/&gt;</span>
               <span>{t("chip_full")}</span>
             </div>
-            <div className="chip chip-c2">
+            <div className="chip chip-c1">
               <span className="mono">AI</span>
               <span>{t("chip_ai")}</span>
             </div>
-            <div className="chip chip-c3">
+            <div className="chip chip-c2">
               <span className="mono">Node.js</span>
               <span>{t("chip_backend")}</span>
             </div>

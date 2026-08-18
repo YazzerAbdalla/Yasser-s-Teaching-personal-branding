@@ -12,7 +12,7 @@ export default function About() {
   const { t } = useSite();
 
   return (
-    <section className="section who" data-od-id="about" id="about">
+    <section className="section who has-aura fade" data-od-id="about" id="about">
       <div className="container who-grid">
         <div className="reveal reveal-left">
           <div className="who-ph">

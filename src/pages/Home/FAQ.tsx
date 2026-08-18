@@ -32,7 +32,7 @@ export default function FAQ() {
   };
 
   return (
-    <section className="section" data-od-id="faq" id="faq">
+    <section className="section fade" data-od-id="faq" id="faq">
       <div className="container">
         <div className="section-head centered reveal">
           <p className="eyebrow eyebrow-center">{t("faq_eyebrow")}</p>

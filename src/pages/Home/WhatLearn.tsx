@@ -11,7 +11,7 @@ export default function WhatLearn() {
   const { t } = useSite();
 
   return (
-    <section className="section" data-od-id="learn" id="learn">
+    <section className="section fade" data-od-id="learn" id="learn">
       <div className="container">
         <div className="section-head reveal">
           <p className="eyebrow">{t("learn_eyebrow")}</p>

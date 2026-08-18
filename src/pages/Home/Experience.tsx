@@ -39,7 +39,7 @@ export default function Experience() {
   const gradTechnologies = grad?.technologies ?? FALLBACK_TECH;
 
   return (
-    <section className="section has-aura" data-od-id="experience" id="experience">
+    <section className="section has-aura fade" data-od-id="experience" id="experience">
       <div className="container">
         <div className="section-head reveal">
           <p className="eyebrow">{t("exp_eyebrow")}</p>

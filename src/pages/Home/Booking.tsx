@@ -1,6 +1,9 @@
 /**
  * @fileoverview Booking form section — validated with Zod for robust input validation.
  * Displays interactive fields and switches to a success screen upon valid submission.
+ * On a valid submit it also posts the lead to the local `/api/telegram-notify`
+ * endpoint (Vite dev/preview middleware) as a best-effort Telegram notification;
+ * lead capture never depends on the notification succeeding.
  */
 
 import { useState, type FormEvent } from "react";
@@ -22,11 +25,25 @@ const bookingSchema = z.object({
 
 type BookingFormData = z.infer<typeof bookingSchema>;
 
+/** Fire-and-forget Telegram notification. Best-effort: a network or server
+ * failure must never block the success screen or surface to the visitor. */
+async function notifyTelegram(data: BookingFormData, lang: string) {
+  try {
+    await fetch("/api/telegram-notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, lang, submittedAt: new Date().toISOString() }),
+    });
+  } catch {
+    /* best-effort only — notification failures are logged server-side */
+  }
+}
+
 /**
  * Booking component.
  */
 export default function Booking() {
-  const { t } = useSite();
+  const { t, lang } = useSite();
 
   const [formData, setFormData] = useState<BookingFormData>({
     student: "",
@@ -53,6 +70,9 @@ export default function Booking() {
     }
 
     setError(null);
+    // Post the lead to the Telegram-notify endpoint (best-effort) and always
+    // show the success screen — the notification must never gate the UX.
+    void notifyTelegram(formData, lang);
     setSubmitted(true);
   };
 

@@ -2,9 +2,13 @@
  * @fileoverview Lightbox — accessible fullscreen image viewer.
  * Handles enter/exit transitions, Escape key, backdrop click, body scroll lock,
  * and focus management. Reused via ExpandableImage for every zoomable image.
+ * Rendered into document.body via a portal so section-scoped CSS rules
+ * (`.proof-gap img`, `.hero-ph img`, ancestor transforms, ...) can never leak
+ * into the modal, and so `position: fixed` always covers the viewport.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSite } from "../context/SiteContext";
 
 interface LightboxProps {
@@ -62,7 +66,7 @@ export default function Lightbox({ src, alt, onClose }: LightboxProps) {
     };
   }, [requestClose]);
 
-  return (
+  return createPortal(
     <div
       className={`lb${open ? " open" : ""}`}
       role="dialog"
@@ -84,6 +88,7 @@ export default function Lightbox({ src, alt, onClose }: LightboxProps) {
         </svg>
       </button>
       <img className="lb-img" src={src} alt={alt} />
-    </div>
+    </div>,
+    document.body
   );
 }

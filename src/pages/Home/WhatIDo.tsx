@@ -11,7 +11,7 @@ export default function WhatIDo() {
   const { t } = useSite();
 
   return (
-    <section className="section" data-od-id="what-i-do" id="what-i-do">
+    <section className="section fade" data-od-id="what-i-do" id="what-i-do">
       <div className="container">
         <div className="section-head centered reveal">
           <p className="eyebrow eyebrow-center">{t("do_eyebrow")}</p>

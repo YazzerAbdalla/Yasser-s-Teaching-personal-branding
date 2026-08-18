@@ -12,7 +12,7 @@ export default function Education() {
   const { t } = useSite();
 
   return (
-    <section className="section" data-od-id="education" id="education">
+    <section className="section fade" data-od-id="education" id="education">
       <div className="container">
         <div className="section-head reveal">
           <p className="eyebrow">{t("edu_eyebrow")}</p>

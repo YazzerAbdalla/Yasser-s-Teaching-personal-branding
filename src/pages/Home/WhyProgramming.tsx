@@ -11,7 +11,7 @@ export default function WhyProgramming() {
   const { t } = useSite();
 
   return (
-    <section className="section" data-od-id="why-programming" id="why">
+    <section className="section fade" data-od-id="why-programming" id="why">
       <div className="container">
         <div className="section-head reveal">
           <p className="eyebrow">{t("why_eyebrow")}</p>

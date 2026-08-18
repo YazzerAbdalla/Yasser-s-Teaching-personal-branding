@@ -11,7 +11,7 @@ export default function HowITeach() {
   const { t } = useSite();
 
   return (
-    <section className="section" data-od-id="how-i-teach">
+    <section className="section fade" data-od-id="how-i-teach">
       <div className="container">
         <div className="section-head reveal">
           <p className="eyebrow">{t("teach_eyebrow")}</p>

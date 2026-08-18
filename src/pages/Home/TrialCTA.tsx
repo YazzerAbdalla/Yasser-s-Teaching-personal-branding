@@ -11,7 +11,7 @@ export default function TrialCTA() {
   const { t } = useSite();
 
   return (
-    <section className="section" data-od-id="trial" id="trial">
+    <section className="section fade" data-od-id="trial" id="trial">
       <div className="container">
         <div className="trial-box reveal" data-od-id="trial-box">
           <div className="halo" aria-hidden="true" />

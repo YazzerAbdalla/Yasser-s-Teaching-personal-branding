@@ -13,7 +13,7 @@ export default function Proof() {
   const { t } = useSite();
 
   return (
-    <section className="section has-aura" data-od-id="proof" id="proof">
+    <section className="section has-aura fade" data-od-id="proof" id="proof">
       <div className="container">
         <div className="section-head centered reveal">
           <p className="eyebrow eyebrow-center">{t("proof_eyebrow")}</p>
@@ -36,16 +36,16 @@ export default function Proof() {
           </div>
           <div
             className="proof-gap pg-b project-card"
-            data-od-id="proof-mentor"
+            data-od-id="proof-learning"
           >
             <ExpandableImage
-              src="/CN8A5206.jpg"
-              alt="Yasser with a tech creator"
+              src="/Refrence-project.webp"
+              alt="Reference project screenshot"
               imgClassName="image-reveal"
               loading="lazy"
               decoding="async"
             />
-            <b>{t("proof_b_t")}</b>
+            <b>{t("proof_d_t")}</b>
           </div>
           <div
             className="proof-gap pg-c project-card"
@@ -62,16 +62,16 @@ export default function Proof() {
           </div>
           <div
             className="proof-gap pg-d project-card"
-            data-od-id="proof-learning"
+            data-od-id="proof-with-creator"
           >
             <ExpandableImage
-              src="/Refrence-project.webp"
-              alt="Reference project screenshot"
+              src="/CN8A5206.jpg"
+              alt="Yasser with a tech creator"
               imgClassName="image-reveal"
               loading="lazy"
               decoding="async"
             />
-            <b>{t("proof_d_t")}</b>
+            <b>{t("proof_b_t")}</b>
           </div>
           <div
             className="proof-gap pg-e project-card"
