@@ -1,0 +1,28 @@
+{
+  "arabic": {
+    "title": "MLLM-Geo-AI · Urban AI Dashboard",
+    "type": "مشروع تخرج",
+    "description": "تصنيف عمراني متعدد الوسائط، دمج بيانات POI وشبكات الطرق وصور الأقمار الصناعية، وتحليل مكاني تفاعلي — كل ذلك في لوحة ذكاء اصطناعي جغرافية واحدة.",
+    "technologies": [
+      "React",
+      "FastAPI",
+      "PyTorch",
+      "PostgreSQL",
+      "Redis",
+      "Docker"
+    ]
+  },
+  "english": {
+    "title": "MLLM-Geo-AI · Urban AI Dashboard",
+    "type": "Graduation Project",
+    "description": "Multi-modal urban classification, combining POI data, road networks, and satellite imagery with interactive spatial analysis — all in one GeoAI dashboard.",
+    "technologies": [
+      "React",
+      "FastAPI",
+      "PyTorch",
+      "PostgreSQL",
+      "Redis",
+      "Docker"
+    ]
+  }
+}
