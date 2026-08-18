@@ -1,14 +1,34 @@
 /**
  * @fileoverview Footer — page footer with brand info, site links, connect links, and legal line.
+ * Connect links are driven by public/contacts.json (the source of truth for socials).
  */
 
 import { useSite } from "../context/SiteContext";
+import { useJson } from "../hooks/useJson";
+
+/** Shape of public/contacts.json — all fields optional so missing entries degrade gracefully. */
+interface Contacts {
+  "linked-in"?: string;
+  github?: string;
+  whatsapp?: string;
+}
 
 /**
  * Footer component — three-column grid matching the original HTML footer.
  */
 export default function Footer() {
   const { t } = useSite();
+  const { data } = useJson<Contacts>("/contacts.json");
+
+  const linkedIn = data?.["linked-in"] ?? "#";
+  const github = data?.github ?? "#";
+  const whatsapp = data?.whatsapp ?? "#booking";
+
+  /** External links open in a new tab; internal anchors stay in place. */
+  const linkProps = (href: string) =>
+    href.startsWith("http")
+      ? { target: "_blank", rel: "noopener noreferrer" }
+      : {};
 
   return (
     <footer className="pagefoot" data-od-id="footer">
@@ -39,9 +59,21 @@ export default function Footer() {
           <div className="foot-col">
             <h5>{t("foot_connect")}</h5>
             <ul>
-              <li><a href="#">{t("foot_linkedin")}</a></li>
-              <li><a href="#">{t("foot_github")}</a></li>
-              <li><a href="#booking">{t("foot_whatsapp")}</a></li>
+              <li>
+                <a href={linkedIn} {...linkProps(linkedIn)}>
+                  {t("foot_linkedin")}
+                </a>
+              </li>
+              <li>
+                <a href={github} {...linkProps(github)}>
+                  {t("foot_github")}
+                </a>
+              </li>
+              <li>
+                <a href={whatsapp} {...linkProps(whatsapp)}>
+                  {t("foot_whatsapp")}
+                </a>
+              </li>
             </ul>
           </div>
         </div>

@@ -74,8 +74,6 @@ export const I18N: I18nDictionary = {
   deg_note: { en: "Software engineering, algorithms, and how systems work.", ar: "هندسة البرمجيات والخوارزميات وكيفية عمل الأنظمة." },
   cert1_t: { en: "NTI Web Development", ar: "تطوير الويب — NTI" },
   cert2_t: { en: "Full-Stack Training", ar: "تدريب Full-Stack / Backend" },
-  cert3_t: { en: "Technical Courses", ar: "دورات تقنية" },
-  cert_pending: { en: "Awaiting photo", ar: "بانتظار الصورة" },
   cert_done: { en: "Verified", ar: "موثّقة" },
   cert_hint: { en: "Verified certificates are added here as they become available.", ar: "تُضاف الشهادات الموثّقة هنا فور توفّرها." },
   exp_eyebrow: { en: "Experience & Projects", ar: "الخبرة والمشاريع" },
@@ -282,4 +280,6 @@ export const I18N: I18nDictionary = {
   foot_whatsapp: { en: "WhatsApp", ar: "واتساب" },
   foot_legal: { en: "All achievements on this page are real. Nothing fabricated.", ar: "كل الإنجازات في هذه الصفحة حقيقية. لا شيء مخترع." },
   mob_cta: { en: "Book Your Free Trial", ar: "احجز حصتك المجانية" },
+  view_image: { en: "View", ar: "عرض" },
+  view_close: { en: "Close", ar: "إغلاق" },
 };

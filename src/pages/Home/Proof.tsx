@@ -1,8 +1,10 @@
 /**
  * @fileoverview Proof section — mosaic photo grid showing genuine certificates, mentorship, and project moments.
+ * Every tile image opens the shared Lightbox on click.
  */
 
 import { useSite } from "../../context/SiteContext";
+import ExpandableImage from "../../components/ExpandableImage";
 
 /**
  * Proof component.
@@ -11,7 +13,7 @@ export default function Proof() {
   const { t } = useSite();
 
   return (
-    <section className="section" data-od-id="proof" id="proof">
+    <section className="section has-aura" data-od-id="proof" id="proof">
       <div className="container">
         <div className="section-head centered reveal">
           <p className="eyebrow eyebrow-center">{t("proof_eyebrow")}</p>
@@ -23,10 +25,10 @@ export default function Proof() {
             className="proof-gap pg-a project-card"
             data-od-id="proof-hero"
           >
-            <img
-              className="image-reveal"
+            <ExpandableImage
               src="/YASSER-SUIT-PHOTO.jpeg"
               alt="Yasser Abdullah professional portrait"
+              imgClassName="image-reveal"
               loading="lazy"
               decoding="async"
             />
@@ -36,10 +38,10 @@ export default function Proof() {
             className="proof-gap pg-b project-card"
             data-od-id="proof-mentor"
           >
-            <img
-              className="image-reveal"
+            <ExpandableImage
               src="/CN8A5206.jpg"
               alt="Yasser with a tech creator"
+              imgClassName="image-reveal"
               loading="lazy"
               decoding="async"
             />
@@ -49,10 +51,10 @@ export default function Proof() {
             className="proof-gap pg-c project-card"
             data-od-id="proof-cert"
           >
-            <img
-              className="image-reveal"
+            <ExpandableImage
               src="/NTI-MEAN-Stack.jpeg"
               alt="NTI certificate"
+              imgClassName="image-reveal"
               loading="lazy"
               decoding="async"
             />
@@ -62,10 +64,10 @@ export default function Proof() {
             className="proof-gap pg-d project-card"
             data-od-id="proof-learning"
           >
-            <img
-              className="image-reveal"
+            <ExpandableImage
               src="/Refrence-project.webp"
               alt="Reference project screenshot"
+              imgClassName="image-reveal"
               loading="lazy"
               decoding="async"
             />
@@ -75,10 +77,10 @@ export default function Proof() {
             className="proof-gap pg-e project-card"
             data-od-id="proof-work"
           >
-            <img
-              className="image-reveal"
+            <ExpandableImage
               src="/Grade-project.png"
               alt="Graduation project screenshot"
+              imgClassName="image-reveal"
               loading="lazy"
               decoding="async"
             />

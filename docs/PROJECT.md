@@ -46,22 +46,25 @@ Teaching philosophy: **"Don't just learn code. Learn to think."**
 ├── public/                    # static assets served at site root
 │   ├── *.jpeg/.jpg/.png/.webp # photos, certificates, project screenshots
 │   ├── favicon.svg, icons.svg
-│   ├── contacts.json          # LinkedIn / GitHub / WhatsApp URLs — NOT used by app yet
-│   └── update-project.json    # Graduation-project metadata — NOT used by app yet
+│   ├── contacts.json          # LinkedIn / GitHub / WhatsApp URLs — consumed by Footer.tsx
+│   └── update-project.json    # Graduation-project metadata — consumed by Experience.tsx
 ├── src/
 │   ├── main.tsx               # React entry point (StrictMode)
 │   ├── App.tsx                # SiteProvider > BrowserRouter > RootLayout > Routes
 │   ├── index.css              # the entire design system + theming
 │   ├── vite-env.d.ts
 │   ├── context/SiteContext.tsx# lang/theme state + t() translation helper
+│   ├── hooks/useJson.ts       # tiny typed fetch helper for static public/*.json
 │   ├── data/
 │   │   ├── i18n.ts            # 195-key EN/AR translation dictionary
 │   │   └── journey.ts         # 11 milestone journey timeline (bilingual)
 │   ├── layouts/RootLayout.tsx # global shell + IntersectionObserver reveal setup
 │   ├── components/
 │   │   ├── Nav.tsx            # sticky nav: scrolled state, burger, theme/lang toggles
-│   │   ├── Footer.tsx         # brand, site links, connect links, legal bar
-│   │   └── MobileCTA.tsx      # sticky bottom CTA on mobile
+│   │   ├── Footer.tsx         # brand, site links, connect links (from contacts.json), legal bar
+│   │   ├── MobileCTA.tsx      # sticky bottom CTA on mobile
+│   │   ├── Lightbox.tsx       # accessible fullscreen image viewer (Escape/backdrop close)
+│   │   └── ExpandableImage.tsx# image in a zoom button that opens the Lightbox
 │   ├── pages/Home/            # HomePage = 15 stacked section components
 │   └── assets/                # hero.png, vite.svg, typescript.svg — ALL UNUSED
 └── docs/
@@ -111,10 +114,12 @@ Note: `npm run dev/build/preview` also work but the repo is pnpm-managed.
 
 **Implemented but incomplete / placeholders:**
 - **Booking form is client-side only** — on valid submit it just shows the success screen. No backend endpoint, no WhatsApp/email/Sheets integration, no data persistence.
-- **Footer "Connect" links are `href="#"` placeholders** — LinkedIn, GitHub, and WhatsApp are NOT wired, even though the real URLs sit unused in `public/contacts.json`.
-- **Third certification card** ("Technical Courses") is a placeholder awaiting a real certificate photo.
-- **`public/update-project.json`** (graduation-project metadata) is not consumed by the UI — the `Grade-project.png` screenshot is shown but the MLLM-Geo-AI project description is not.
-- Arabic page `<title>` not implemented (English title in `index.html` is used for both).
+- **Arabic page `<title>` not implemented** (English title in `index.html` is used for both).
+
+**Recently wired (was previously unimplemented):**
+- **Footer "Connect" links now come from `public/contacts.json`** — LinkedIn, GitHub, and WhatsApp URLs are fetched and rendered (previously `href="#"` placeholders). Falls back to `#`/`#booking` if the JSON is missing.
+- **Graduation project card now consumes `public/update-project.json`** — `Experience.tsx` shows the bilingual MLLM-Geo-AI description and technologies from the JSON (previously the file was unused).
+- **Reusable lightbox** — `ExpandableImage` + `Lightbox` give every portfolio/certificate photo a zoom-to-fullscreen view with Escape/backdrop close, scroll lock, and focus management.
 
 **Not implemented at all:**
 - Analytics

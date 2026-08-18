@@ -3,6 +3,7 @@
  */
 
 import { useSite } from "../../context/SiteContext";
+import ExpandableImage from "../../components/ExpandableImage";
 
 /**
  * Education component.
@@ -53,7 +54,7 @@ export default function Education() {
             data-od-id="cert-nti"
           >
             <div className="cert-ph">
-              <img
+              <ExpandableImage
                 src="/NTI-MEAN-Stack.jpeg"
                 alt="NTI MEAN Stack web development certificate"
                 width={960}
@@ -72,7 +73,7 @@ export default function Education() {
             data-od-id="cert-fullstack"
           >
             <div className="cert-ph">
-              <img
+              <ExpandableImage
                 src="/WhatsApp-Image-2023-10-15-at-12.12.23-PM.jpeg"
                 alt="Full-stack / backend training certificate"
                 width={960}
@@ -84,18 +85,6 @@ export default function Education() {
             <div className="cert-meta">
               <b>{t("cert2_t")}</b>
               <span className="cert-status">{t("cert_done")}</span>
-            </div>
-          </div>
-          <div
-            className="card hoverable reveal"
-            data-od-id="cert-courses"
-          >
-            <div className="cert-ph">
-              <span>[ TECHNICAL COURSES ]</span>
-            </div>
-            <div className="cert-meta">
-              <b>{t("cert3_t")}</b>
-              <span className="cert-status">{t("cert_pending")}</span>
             </div>
           </div>
         </div>

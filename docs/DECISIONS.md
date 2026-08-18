@@ -82,7 +82,7 @@ Accepted (MVP simplification), with the security-level caveat that it is busines
 PRD §43 and Design-Contract §24 explicitly forbid inventing jobs, certifications, testimonials, student results, awards, etc.; placeholders must be used instead.
 
 ### Decision
-The site shows only supplied photos/certificates; the third certification card remains an explicit `[ TECHNICAL COURSES ]` placeholder with an "awaiting photo" status, there are no testimonials, and the Proof footer states "Nothing fabricated."
+The site shows only supplied photos/certificates; the placeholder "awaiting photo" certification card was removed (certifications without a real image are not shown at all), there are no testimonials, and the Proof footer states "Nothing fabricated."
 
 ### Reason
 Explicit product content rule.
@@ -181,4 +181,4 @@ Unclear — likely scaffolding leftovers and data prepared ahead of a planned wi
 - Obvious next step: consume `contacts.json` in `Footer.tsx` (and potentially `update-project.json` in the Experience/Proof sections), then delete dead assets.
 
 ### Status
-Unclear.
+**Superseded.** Both JSON files are now consumed (contacts via `Footer.tsx`, graduation metadata via `Experience.tsx`, both through the `useJson` hook). The `src/assets/*` scaffold leftovers remain unused.

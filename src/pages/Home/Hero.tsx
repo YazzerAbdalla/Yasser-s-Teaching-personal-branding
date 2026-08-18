@@ -1,22 +1,61 @@
 /**
- * @fileoverview Hero section — visual header with Yasser's portrait, floating chips, and primary CTAs.
+ * @fileoverview Hero section — visual header with Yasser's portrait framed by an
+ * orbiting accent ring, ambient aurora backdrop, floating chips, and primary CTAs.
  */
 
+import { useEffect, useRef } from "react";
 import { useSite } from "../../context/SiteContext";
+import ExpandableImage from "../../components/ExpandableImage";
 
 /**
  * Hero component.
  */
 export default function Hero() {
   const { t } = useSite();
+  const visualRef = useRef<HTMLDivElement>(null);
+
+  // Subtle scroll parallax on the portrait column so the hero responds
+  // to scrolling while it hands off to the About section.
+  useEffect(() => {
+    const reduceMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          const visual = visualRef.current;
+          if (!visual) return;
+          const y = window.scrollY;
+          if (y <= 0) return;
+          const tMax = Math.min(y * 0.16, 72);
+          const frame = visual.querySelector<HTMLElement>(".portrait-frame");
+          if (frame) frame.style.transform = `translateY(${tMax}px)`;
+        });
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <section className="hero-sec" data-od-id="hero" id="top">
+      <div className="hero-aurora" aria-hidden="true">
+        <i className="hero-orb orb-a" />
+        <i className="hero-orb orb-b" />
+      </div>
       <div className="bg-grid" aria-hidden="true" />
       <div className="container hero-grid">
-        <div>
+        <div className="hero-copy">
           <div className="hero-overline hero-reveal">
-            <span className="pill">{t("hero_eyebrow")}</span>
+            <span className="pill">
+              <i className="pill-dot" aria-hidden="true" />
+              {t("hero_eyebrow")}
+            </span>
           </div>
           <h1 className="hero-h1 hero-reveal">
             <span>{t("hero_h1a")}</span>
@@ -44,16 +83,15 @@ export default function Hero() {
             <li>{t("mini_4")}</li>
           </ul>
         </div>
-        <div className="hero-visual">
+        <div className="hero-visual" ref={visualRef}>
+          <div className="orbit-ring" aria-hidden="true">
+            <i className="orbit-node" />
+          </div>
           <div className="portrait-frame">
             <div className="portrait-glow" aria-hidden="true" />
-            <div
-              className="hero-ph"
-              role="img"
-              aria-label="Portrait of Yasser Abdullah"
-            >
-              <img
-                className="hero-image-motion image-reveal"
+            <div className="hero-ph">
+              <ExpandableImage
+                imgClassName="hero-image-motion image-reveal"
                 src="/YASSER-SUIT-PHOTO.jpeg"
                 alt="Yasser Abdullah in a suit"
                 width={900}

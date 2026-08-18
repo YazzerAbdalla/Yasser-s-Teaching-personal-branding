@@ -71,8 +71,11 @@ flowchart TD
 | `src/data/journey.ts` | Ordered journey milestones array (`JOURNEY`), each `{ t, tag, d }` × `{ en, ar }`. |
 | `src/layouts/RootLayout.tsx` | Global shell + the page-wide IntersectionObserver reveal engine. |
 | `src/components/Nav.tsx` | Sticky header: scroll shadow, burger menu, lang toggle, theme toggle, CTA. |
-| `src/components/Footer.tsx` | Brand/site/connect columns + legal bar. |
+| `src/components/Footer.tsx` | Brand/site/connect columns + legal bar. Connect links fetched from `public/contacts.json` via `useJson`. |
 | `src/components/MobileCTA.tsx` | Sticky bottom CTA, shown past hero and hidden inside the booking section. |
+| `src/components/Lightbox.tsx` | Accessible fullscreen image viewer: Escape/backdrop close, body scroll lock, focus return, enter/exit transitions. |
+| `src/components/ExpandableImage.tsx` | Wraps any `<img>` in a zoom button with a "view" affordance; opens the shared `Lightbox`. |
+| `src/hooks/useJson.ts` | Typed fetch helper for static `public/*.json` files (null until loaded; graceful failure). |
 | `src/pages/Home/index.tsx` | Composes the 15 section components in order. |
 | `src/pages/Home/*.tsx` | One presentational section each; the interactive ones (`Journey`, `Philosophy`, `Booking`, `FAQ`) own their own hooks/state. |
 | `src/index.css` | Entire design system: OKLCH tokens, light/dark themes, RTL handling, reveal/motion classes, responsive rules. |
@@ -83,6 +86,8 @@ flowchart TD
 2. **Journey flow** — `JOURNEY` data is mapped twice in `Journey.tsx`: a sticky stage card reflects the currently-active milestone, and a scroll-linked timeline list drives which one is active via an `IntersectionObserver`-style scroll calculation (closest cell to `45vh`). The progress bar height and active index are updated inside a `requestAnimationFrame` throttle.
 3. **Theme/lang persistence flow** — `SiteProvider` reads `localStorage` (`ya-lang`, `ya-theme`) lazily on init; `useEffect`s write them back and update `<html data-theme|lang|dir>`.
 4. **Reveal animation flow** — `RootLayout` observes elements with `reveal`-family classes; when they cross a 15% threshold it adds `.in`, triggering CSS transitions. `prefers-reduced-motion` forces everything visible without observer.
+5. **Public-JSON flow** — `useJson(path)` fetches static JSON from `public/` (typed, cached per component). `Footer.tsx` renders the real LinkedIn/GitHub/WhatsApp URLs from `contacts.json`; `Experience.tsx` renders the bilingual graduation-project card from `update-project.json`, falling back to translated copy while loading.
+6. **Image viewer flow** — every zoomable photo is rendered by `ExpandableImage` (a button with a view hint). Clicking mounts the shared `Lightbox`, which locks body scroll, traps focus on the close button, and dismisses on Escape, backdrop click, or the close button.
 
 ## Request / Page Lifecycle
 

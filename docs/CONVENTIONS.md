@@ -6,7 +6,7 @@ This document captures the conventions actually present in the codebase. When ad
 
 - **Files:** `PascalCase.tsx` for components (exactly matching the exported component name), lowercase for modules (`i18n.ts`, `journey.ts`, `SiteContext.tsx` (context), `RootLayout.tsx` (layout)).
 - **Components:** named functions declared with `export default function ...()` — no arrow-const components.
-- **i18n keys:** lowercase `snake_case`, grouped by section with a prefix: `nav_*`, `hero_*`, `about_*`, `journey_*`, `edu_*`, `exp_*`, `do_*`, `why_*`, `phil_*`, `teach_*`, `learn_*`, `proof_*`, `trial_*`, `book_*`, `f_*` (form labels), `ph_*` (placeholders), `grade_*`, `exp_opt*`, `time_opt*`, `form_*`, `success_*`, `faq_*`, `foot_*`, `mob_*`.
+- **i18n keys:** lowercase `snake_case`, grouped by section with a prefix: `nav_*`, `hero_*`, `about_*`, `journey_*`, `edu_*`, `exp_*`, `do_*`, `why_*`, `phil_*`, `teach_*`, `learn_*`, `proof_*`, `trial_*`, `book_*`, `f_*` (form labels), `ph_*` (placeholders), `grade_*`, `exp_opt*`, `time_opt*`, `form_*`, `success_*`, `faq_*`, `foot_*`, `mob_*`, `view_*` (image viewer/lightbox).
 - **CSS classes:** lowercase-kebab, section-prefixed (`.who-grid`, `.jstage-card`, `.exp-card`, `.do-chip`, `.why-word`, `.teach-row`, `.learn-card`, `.proof-gap`, `.trial-box`, `.faq-item`). Shared primitives are unprefixed: `.container`, `.section`, `.card`, `.btn`, `.tag`, `.pill`, `.eyebrow`, `.h2`, `.lead`, `.num`, `.meta`, `.reveal`.
 - **State hooks:** descriptive (`menuOpen`, `activeStep`, `cardSwap`, `submitted`, `openIndex`).
 
@@ -24,7 +24,8 @@ Small one-lines in sections like `/** Hero component. */` are common as a second
 
 ## Folder / Module Structure
 
-- `src/components/` — shared chrome components (Nav, Footer, MobileCTA).
+- `src/components/` — shared chrome components (Nav, Footer, MobileCTA) + reusable primitives (Lightbox, ExpandableImage).
+- `src/hooks/` — small shared hooks (useJson, the typed fetch helper for static `public/*.json`).
 - `src/pages/Home/` — one file per landing section + `index.tsx` that composes them.
 - `src/context/` — global context (one file, exports provider + hook).
 - `src/layouts/` — page shells.

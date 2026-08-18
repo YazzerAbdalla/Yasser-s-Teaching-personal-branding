@@ -72,6 +72,8 @@ There is no CMS. All copy is edited in code:
 - **Journey timeline:** edit the array in `src/data/journey.ts`.
 - **FAQ questions/answers:** update keys in `src/pages/Home/FAQ.tsx` (`FAQ_ITEMS`) and add the corresponding `faq_*` entries in `i18n.ts`.
 - **Booking form options** (grades, experience levels, time slots): edit the `<select>` option lists in `src/pages/Home/Booking.tsx`, backed by `grade_*`, `exp_*`, `time_*` i18n keys.
+- **Footer social links:** edit `public/contacts.json` (LinkedIn `linked-in`, `github`, `whatsapp`). `Footer.tsx` reads it via `useJson`; links fall back to `#` if the file is missing.
+- **Graduation project card:** edit `public/update-project.json` (`arabic`/`english` blocks). `Experience.tsx` reads it via `useJson` and falls back to translated copy while loading.
 
 Every new copy string in a component **must** have a corresponding i18n key; the fallback is to render the raw key, which looks broken.
 

@@ -1,17 +1,45 @@
 /**
  * @fileoverview Experience & Projects section — 4 featured production engineering and project cards.
+ * The graduation-project card is driven by public/update-project.json (bilingual source of truth),
+ * falling back to translated content while the file loads.
  */
 
 import { useSite } from "../../context/SiteContext";
+import { useJson } from "../../hooks/useJson";
+import ExpandableImage from "../../components/ExpandableImage";
+
+/** Bilingual shape of public/update-project.json. */
+interface GradProject {
+  title: string;
+  type: string;
+  description: string;
+  technologies: string[];
+}
+
+/** Shape of the two-language wrapper object. */
+interface GradProjectFile {
+  arabic: GradProject;
+  english: GradProject;
+}
+
+/** Fallback shown while the JSON loads — the previous "Client's Requests Dashboard" card. */
+const FALLBACK_TECH = ["Next.js", "NestJS", "PostgreSQL", "TypeScript", "Docker"];
 
 /**
  * Experience component.
  */
 export default function Experience() {
-  const { t } = useSite();
+  const { t, lang } = useSite();
+  const { data } = useJson<GradProjectFile>("/update-project.json");
+
+  const grad = data ? data[lang === "ar" ? "arabic" : "english"] : null;
+  const gradTitle = grad?.title ?? t("exp4_org");
+  const gradType = grad?.type ?? t("exp_role_dash");
+  const gradDescription = grad?.description ?? t("exp4_d");
+  const gradTechnologies = grad?.technologies ?? FALLBACK_TECH;
 
   return (
-    <section className="section" data-od-id="experience" id="experience">
+    <section className="section has-aura" data-od-id="experience" id="experience">
       <div className="container">
         <div className="section-head reveal">
           <p className="eyebrow">{t("exp_eyebrow")}</p>
@@ -53,10 +81,10 @@ export default function Experience() {
             data-od-id="exp-card-freelance"
           >
             <div className="exp-media">
-              <img
-                className="image-reveal"
+              <ExpandableImage
                 src="/Refrence-project.webp"
-                alt="Survey & offers platform screenshot"
+                alt={t("exp2_org")}
+                imgClassName="image-reveal"
                 loading="lazy"
                 decoding="async"
               />
@@ -105,34 +133,32 @@ export default function Experience() {
             </div>
           </article>
 
-          {/* Dashboard */}
+          {/* Graduation project (from public/update-project.json) */}
           <article
             className="exp-card card hoverable reveal project-card"
-            data-od-id="exp-card-dashboard"
+            data-od-id="exp-card-graduation"
           >
             <div className="exp-media">
-              <img
-                className="image-reveal"
+              <ExpandableImage
                 src="/Grade-project.png"
-                alt="Client's requests dashboard screenshot"
+                alt={gradTitle}
+                imgClassName="image-reveal"
                 loading="lazy"
                 decoding="async"
               />
-              <span className="pill exp-tag">{t("exp_role_dash")}</span>
+              <span className="pill exp-tag">{gradType}</span>
             </div>
             <div className="exp-body">
               <div className="exp-head">
-                <span className="org">{t("exp4_org")}</span>
-                <span className="role">{t("exp_role_dash2")}</span>
+                <span className="org">{gradTitle}</span>
               </div>
-              <p className="exp-date num">Personal Project</p>
-              <p className="exp-dek">{t("exp4_d")}</p>
+              <p className="exp-dek">{gradDescription}</p>
               <div className="exp-tags">
-                <span className="tag">Next.js</span>
-                <span className="tag">NestJS</span>
-                <span className="tag">PostgreSQL</span>
-                <span className="tag">TypeScript</span>
-                <span className="tag">Docker</span>
+                {gradTechnologies.map((tech) => (
+                  <span className="tag" key={tech}>
+                    {tech}
+                  </span>
+                ))}
               </div>
             </div>
           </article>

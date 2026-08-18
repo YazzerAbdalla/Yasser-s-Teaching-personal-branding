@@ -3,6 +3,7 @@
  */
 
 import { useSite } from "../../context/SiteContext";
+import ExpandableImage from "../../components/ExpandableImage";
 
 /**
  * About component.
@@ -16,10 +17,10 @@ export default function About() {
         <div className="reveal reveal-left">
           <div className="who-ph">
             <span className="who-badge">{t("who_badge")}</span>
-            <img
-              className="image-reveal"
+            <ExpandableImage
               src="/yasser.png"
               alt="Yasser Abdullah in a suit"
+              imgClassName="image-reveal"
               width={800}
               height={1020}
               loading="lazy"
