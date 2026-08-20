@@ -7,6 +7,7 @@ import { type ReactNode, useEffect } from "react";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import MobileCTA from "../components/MobileCTA";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 interface RootLayoutProps {
   children?: ReactNode;
@@ -16,12 +17,12 @@ interface RootLayoutProps {
  * RootLayout component — standard page shell with animated reveal observer setup.
  */
 export default function RootLayout({ children }: RootLayoutProps) {
-  // Setup intersection observer for .reveal, .reveal-blur, etc.
-  useEffect(() => {
-    const reduceMotion =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = usePrefersReducedMotion();
 
+  // Setup intersection observer for .reveal, .reveal-blur, etc.
+  // Single-route static app: the page tree never changes, so the observer only
+  // needs to (re)run when the reduced-motion preference flips.
+  useEffect(() => {
     const revealEls = document.querySelectorAll(
       ".reveal, .reveal-blur, .hero-reveal, .hero-visual, .image-reveal, .tech-line, .who-thread"
     );
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
     revealEls.forEach((el) => io.observe(el));
 
     return () => io.disconnect();
-  }, [children]);
+  }, [reduceMotion]);
 
   return (
     <>

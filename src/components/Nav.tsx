@@ -6,6 +6,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useSite } from "../context/SiteContext";
 
+/** Shared nav links — one source for the desktop bar and the mobile dropdown. */
+interface NavLink {
+  href: string;
+  key: string;
+}
+
+const NAV_LINKS: NavLink[] = [
+  { href: "#about", key: "nav_about" },
+  { href: "#journey", key: "nav_journey" },
+  { href: "#teaching", key: "nav_teaching" },
+  { href: "#experience", key: "nav_experience" },
+];
+
 /**
  * Nav component — mirrors the original .topnav behaviour exactly.
  * Becomes "scrolled" after 10px of page scroll, toggling the glass blur level.
@@ -22,10 +35,18 @@ export default function Nav() {
 
   const themeRef = useRef<HTMLButtonElement>(null);
 
-  // Attach scroll listener for nav shadow
+  // Attach scroll listener for nav shadow, throttled to one check per frame.
   useEffect(() => {
+    let ticking = false;
     const onScroll = () => {
-      setScrolled((window.scrollY || document.documentElement.scrollTop) > 10);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        setScrolled(
+          (window.scrollY || document.documentElement.scrollTop) > 10
+        );
+      });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -55,10 +76,11 @@ export default function Nav() {
 
         {/* Desktop nav links */}
         <nav className="nav-links" aria-label="Primary">
-          <a href="#about">{t("nav_about")}</a>
-          <a href="#journey">{t("nav_journey")}</a>
-          <a href="#teaching">{t("nav_teaching")}</a>
-          <a href="#experience">{t("nav_experience")}</a>
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href}>
+              {t(link.key)}
+            </a>
+          ))}
         </nav>
 
         {/* Tools: lang, theme, CTA, burger */}
@@ -124,11 +146,14 @@ export default function Nav() {
 
       {/* Mobile dropdown */}
       <div className={`nav-drop${menuOpen ? " open" : ""}`} id="navDrop">
-        <a href="#about" onClick={closeMenu}>{t("nav_about")}</a>
-        <a href="#journey" onClick={closeMenu}>{t("nav_journey")}</a>
-        <a href="#teaching" onClick={closeMenu}>{t("nav_teaching")}</a>
-        <a href="#experience" onClick={closeMenu}>{t("nav_experience")}</a>
-        <a href="#booking" onClick={closeMenu}>{t("nav_cta")}</a>
+        {NAV_LINKS.map((link) => (
+          <a key={link.href} href={link.href} onClick={closeMenu}>
+            {t(link.key)}
+          </a>
+        ))}
+        <a href="#booking" onClick={closeMenu}>
+          {t("nav_cta")}
+        </a>
       </div>
     </header>
   );

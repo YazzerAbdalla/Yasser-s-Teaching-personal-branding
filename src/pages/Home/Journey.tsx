@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSite } from "../../context/SiteContext";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { JOURNEY } from "../../data/journey";
 
 /**
@@ -12,11 +13,13 @@ import { JOURNEY } from "../../data/journey";
  */
 export default function Journey() {
   const { t, lang } = useSite();
+  const reduceMotion = usePrefersReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
   const [cardSwap, setCardSwap] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
   const tlProgRef = useRef<HTMLDivElement>(null);
   const prevStepRef = useRef(0);
+  const swapTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let ticking = false;
@@ -42,12 +45,12 @@ export default function Journey() {
       if (best !== prevStepRef.current) {
         prevStepRef.current = best;
         setActiveStep(best);
-        const reduceMotion =
-          window.matchMedia &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!reduceMotion) {
           setCardSwap(true);
-          setTimeout(() => setCardSwap(false), 500);
+          if (swapTimerRef.current != null) {
+            window.clearTimeout(swapTimerRef.current);
+          }
+          swapTimerRef.current = window.setTimeout(() => setCardSwap(false), 500);
         }
       }
 
@@ -77,8 +80,12 @@ export default function Journey() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", onJourneyScroll);
+      if (swapTimerRef.current != null) {
+        window.clearTimeout(swapTimerRef.current);
+        swapTimerRef.current = null;
+      }
     };
-  }, []);
+  }, [reduceMotion]);
 
   const currentStep = JOURNEY[activeStep] || JOURNEY[0];
 

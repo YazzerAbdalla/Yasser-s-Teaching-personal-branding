@@ -6,7 +6,7 @@
  * lead capture never depends on the notification succeeding.
  */
 
-import { useState, type FormEvent } from "react";
+import { useReducer, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { useSite } from "../../context/SiteContext";
 
@@ -24,6 +24,31 @@ const bookingSchema = z.object({
 });
 
 type BookingFormData = z.infer<typeof bookingSchema>;
+
+/** Shared initial values — used for both the first render and the reset action. */
+const INITIAL_FORM: BookingFormData = {
+  student: "",
+  parent: "",
+  phone: "",
+  grade: "2nd year — secondary",
+  experience: "None — first time coding",
+  time: "Afternoon (3 – 6 PM)",
+  message: "",
+};
+
+type FormAction =
+  | { type: "field"; name: keyof BookingFormData; value: string }
+  | { type: "reset" };
+
+/** Reducer keeps every field update as a functional, independent transition. */
+function formReducer(state: BookingFormData, action: FormAction): BookingFormData {
+  switch (action.type) {
+    case "field":
+      return { ...state, [action.name]: action.value };
+    case "reset":
+      return INITIAL_FORM;
+  }
+}
 
 /** Fire-and-forget Telegram notification. Best-effort: a network or server
  * failure must never block the success screen or surface to the visitor. */
@@ -45,15 +70,7 @@ async function notifyTelegram(data: BookingFormData, lang: string) {
 export default function Booking() {
   const { t, lang } = useSite();
 
-  const [formData, setFormData] = useState<BookingFormData>({
-    student: "",
-    parent: "",
-    phone: "",
-    grade: "2nd year — secondary",
-    experience: "None — first time coding",
-    time: "Afternoon (3 – 6 PM)",
-    message: "",
-  });
+  const [formData, dispatch] = useReducer(formReducer, INITIAL_FORM);
 
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -77,15 +94,7 @@ export default function Booking() {
   };
 
   const handleReset = () => {
-    setFormData({
-      student: "",
-      parent: "",
-      phone: "",
-      grade: "2nd year — secondary",
-      experience: "None — first time coding",
-      time: "Afternoon (3 – 6 PM)",
-      message: "",
-    });
+    dispatch({ type: "reset" });
     setError(null);
     setSubmitted(false);
   };
@@ -114,7 +123,7 @@ export default function Booking() {
                     placeholder={t("ph_name")}
                     value={formData.student}
                     onChange={(e) =>
-                      setFormData({ ...formData, student: e.target.value })
+                      dispatch({ type: "field", name: "student", value: e.target.value })
                     }
                   />
                 </div>
@@ -130,7 +139,7 @@ export default function Booking() {
                     placeholder={t("ph_parent")}
                     value={formData.parent}
                     onChange={(e) =>
-                      setFormData({ ...formData, parent: e.target.value })
+                      dispatch({ type: "field", name: "parent", value: e.target.value })
                     }
                   />
                 </div>
@@ -146,7 +155,7 @@ export default function Booking() {
                     placeholder={t("ph_phone")}
                     value={formData.phone}
                     onChange={(e) =>
-                      setFormData({ ...formData, phone: e.target.value })
+                      dispatch({ type: "field", name: "phone", value: e.target.value })
                     }
                   />
                 </div>
@@ -158,7 +167,7 @@ export default function Booking() {
                     name="grade"
                     value={formData.grade}
                     onChange={(e) =>
-                      setFormData({ ...formData, grade: e.target.value })
+                      dispatch({ type: "field", name: "grade", value: e.target.value })
                     }
                   >
                     <option value="1st year — secondary">
@@ -181,7 +190,7 @@ export default function Booking() {
                     name="experience"
                     value={formData.experience}
                     onChange={(e) =>
-                      setFormData({ ...formData, experience: e.target.value })
+                      dispatch({ type: "field", name: "experience", value: e.target.value })
                     }
                   >
                     <option value="None — first time coding">
@@ -204,7 +213,7 @@ export default function Booking() {
                     name="time"
                     value={formData.time}
                     onChange={(e) =>
-                      setFormData({ ...formData, time: e.target.value })
+                      dispatch({ type: "field", name: "time", value: e.target.value })
                     }
                   >
                     <option value="Afternoon (3 – 6 PM)">
@@ -226,7 +235,7 @@ export default function Booking() {
                     placeholder={t("ph_msg")}
                     value={formData.message}
                     onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
+                      dispatch({ type: "field", name: "message", value: e.target.value })
                     }
                   />
                 </div>
@@ -237,7 +246,7 @@ export default function Booking() {
               >
                 {t("book_submit")}
               </button>
-              {error && (
+              {error ? (
                 <p
                   className="form-note"
                   id="formErr"
@@ -245,7 +254,7 @@ export default function Booking() {
                 >
                   {error}
                 </p>
-              )}
+              ) : null}
               <p className="form-note">{t("form_note")}</p>
             </form>
           ) : (

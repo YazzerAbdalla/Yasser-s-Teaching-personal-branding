@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSite } from "../context/SiteContext";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 interface LightboxProps {
   /** Image URL to display at full size. */
@@ -26,6 +27,7 @@ interface LightboxProps {
  */
 export default function Lightbox({ src, alt, onClose }: LightboxProps) {
   const { t } = useSite();
+  const reduceMotion = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -34,14 +36,11 @@ export default function Lightbox({ src, alt, onClose }: LightboxProps) {
   const requestClose = useCallback(() => {
     if (timerRef.current != null) return;
     setOpen(false);
-    const reduceMotion =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       onClose();
     }, reduceMotion ? 0 : 240);
-  }, [onClose]);
+  }, [onClose, reduceMotion]);
 
   useEffect(() => {
     const prevActive = document.activeElement as HTMLElement | null;

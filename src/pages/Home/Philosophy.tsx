@@ -4,6 +4,7 @@
 
 import { useEffect, useRef } from "react";
 import { useSite } from "../../context/SiteContext";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 /**
  * Philosophy component.
@@ -13,12 +14,9 @@ export default function Philosophy() {
   const traceRef = useRef<SVGPathElement>(null);
   const philNodeRef = useRef<SVGCircleElement>(null);
   const philSectionRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    const reduceMotion =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const trace = traceRef.current;
     const philNode = philNodeRef.current;
     const philSection = philSectionRef.current;
@@ -61,7 +59,7 @@ export default function Philosophy() {
 
       return () => window.removeEventListener("scroll", onPhilScroll);
     }
-  }, []);
+  }, [reduceMotion]);
 
   return (
     <section className="section phil" data-od-id="philosophy" id="teaching">

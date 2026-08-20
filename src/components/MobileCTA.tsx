@@ -14,21 +14,29 @@ export default function MobileCTA() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
+    // Scroll handler throttled to one pass per frame — the section
+    // getBoundingClientRect() reads force layout, so batching them matters.
+    let ticking = false;
     const onScroll = () => {
-      const bookingSection = document.getElementById("booking");
-      const journeySection = document.getElementById("journey");
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const bookingSection = document.getElementById("booking");
+        const journeySection = document.getElementById("journey");
 
-      const pastHero =
-        journeySection !== null &&
-        journeySection.getBoundingClientRect().top < window.innerHeight * 0.9;
+        const pastHero =
+          journeySection !== null &&
+          journeySection.getBoundingClientRect().top < window.innerHeight * 0.9;
 
-      let inForm = false;
-      if (bookingSection) {
-        const r = bookingSection.getBoundingClientRect();
-        inForm = r.bottom > 0 && r.top < window.innerHeight;
-      }
+        let inForm = false;
+        if (bookingSection) {
+          const r = bookingSection.getBoundingClientRect();
+          inForm = r.bottom > 0 && r.top < window.innerHeight;
+        }
 
-      setShow(pastHero && !inForm);
+        setShow(pastHero && !inForm);
+      });
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });

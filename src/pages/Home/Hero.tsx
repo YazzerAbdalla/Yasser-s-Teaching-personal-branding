@@ -10,6 +10,7 @@
 
 import { useEffect, useRef } from "react";
 import { useSite } from "../../context/SiteContext";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import ExpandableImage from "../../components/ExpandableImage";
 
 /**
@@ -18,13 +19,11 @@ import ExpandableImage from "../../components/ExpandableImage";
 export default function Hero() {
   const { t } = useSite();
   const visualRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = usePrefersReducedMotion();
 
   // Layered parallax: the portrait, the journey line, and the horizon glow move
   // at different speeds so the hero hands off to the body with a sense of depth.
   useEffect(() => {
-    const reduceMotion =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return;
 
     let ticking = false;
@@ -63,7 +62,7 @@ export default function Hero() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [reduceMotion]);
 
   return (
     <section className="hero-sec" data-od-id="hero" id="top">

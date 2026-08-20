@@ -72,7 +72,9 @@ export default function ExpandableImage({
           <span className="ximg-hint-text">{t("view_image")}</span>
         </span>
       </button>
-      {open && <Lightbox src={src} alt={alt} onClose={() => setOpen(false)} />}
+      {open ? (
+        <Lightbox src={src} alt={alt} onClose={() => setOpen(false)} />
+      ) : null}
     </>
   );
 }
