@@ -3,51 +3,47 @@
  * Houses the decorative background, global nav, page outlet / children, footer, and mobile CTA.
  */
 
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode } from "react";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import MobileCTA from "../components/MobileCTA";
-import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { useRevealOnScroll } from "../hooks/useRevealOnScroll";
 
 interface RootLayoutProps {
   children?: ReactNode;
 }
 
 /**
+ * Every class that relies on a `.in` trigger for its reveal transition. This
+ * must stay exhaustive: any reveal-gated element not listed here (or not paired
+ * with a `.reveal`-family class in its JSX) would render in its hidden state.
+ * Single-route static app: the page tree never changes, so the sweep only needs
+ * to (re)run when the reduced-motion preference flips.
+ */
+const REVEAL_SELECTOR = [
+  ".reveal",
+  ".reveal-blur",
+  ".reveal-left",
+  ".reveal-right",
+  ".stagger",
+  ".image-reveal",
+  ".tech-line",
+  ".who-thread",
+  ".phil-stmt",
+  ".teach-row",
+  ".trial-box",
+  ".j-cell",
+  ".hero-reveal",
+  ".hero-visual",
+].join(", ");
+
+/**
  * RootLayout component — standard page shell with animated reveal observer setup.
  */
 export default function RootLayout({ children }: RootLayoutProps) {
-  const reduceMotion = usePrefersReducedMotion();
-
-  // Setup intersection observer for .reveal, .reveal-blur, etc.
-  // Single-route static app: the page tree never changes, so the observer only
-  // needs to (re)run when the reduced-motion preference flips.
-  useEffect(() => {
-    const revealEls = document.querySelectorAll(
-      ".reveal, .reveal-blur, .hero-reveal, .hero-visual, .image-reveal, .tech-line, .who-thread"
-    );
-
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      revealEls.forEach((el) => el.classList.add("in"));
-      return;
-    }
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.add("in");
-            io.unobserve(en.target);
-          }
-        });
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
-    );
-
-    revealEls.forEach((el) => io.observe(el));
-
-    return () => io.disconnect();
-  }, [reduceMotion]);
+  // Global reveal sweep: adds `.in` to every reveal-gated element as it enters
+  // the viewport (and immediately for anything already above the fold).
+  useRevealOnScroll(REVEAL_SELECTOR);
 
   return (
     <>

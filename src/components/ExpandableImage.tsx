@@ -3,7 +3,7 @@
  * with a "view" affordance, opening the reusable Lightbox on click.
  */
 
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import { useSite } from "../context/SiteContext";
 import Lightbox from "./Lightbox";
 
@@ -16,6 +16,8 @@ interface ExpandableImageProps {
   className?: string;
   /** Extra classes applied to the <img> (e.g. reveal/parallax helpers). */
   imgClassName?: string;
+  /** Forwarded to the <img> — used by callers to attach scroll-reveal hooks. */
+  imgRef?: Ref<HTMLImageElement>;
   width?: number;
   height?: number;
   loading?: "lazy" | "eager";
@@ -32,6 +34,7 @@ export default function ExpandableImage({
   alt,
   className,
   imgClassName,
+  imgRef,
   width,
   height,
   loading,
@@ -50,6 +53,7 @@ export default function ExpandableImage({
         aria-label={`${t("view_image")}: ${alt}`}
       >
         <img
+          ref={imgRef}
           className={imgClassName}
           src={src}
           alt={alt}

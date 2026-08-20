@@ -11,6 +11,7 @@
 import { useEffect, useRef } from "react";
 import { useSite } from "../../context/SiteContext";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { useRevealOnScroll } from "../../hooks/useRevealOnScroll";
 import ExpandableImage from "../../components/ExpandableImage";
 
 /**
@@ -19,7 +20,13 @@ import ExpandableImage from "../../components/ExpandableImage";
 export default function Hero() {
   const { t } = useSite();
   const visualRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const reduceMotion = usePrefersReducedMotion();
+
+  // The portrait sits above the fold, so it must be revealed on mount — the
+  // global sweep in RootLayout covers it too, but this ref-bound hook
+  // guarantees `.in` is applied immediately (never gated on a scroll event).
+  useRevealOnScroll(imgRef);
 
   // Layered parallax: the portrait, the journey line, and the horizon glow move
   // at different speeds so the hero hands off to the body with a sense of depth.
@@ -154,6 +161,7 @@ export default function Hero() {
             </span>
             <div className="hero-ph">
               <ExpandableImage
+                imgRef={imgRef}
                 imgClassName="hero-image-motion image-reveal"
                 src="/YASSER-SUIT-PHOTO.jpeg"
                 alt="Yasser Abdullah in a suit"
