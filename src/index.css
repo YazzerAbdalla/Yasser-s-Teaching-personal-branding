@@ -152,76 +152,29 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 .btn-down:hover::after{transform:rotate(90deg) translateX(1px)}
 [dir="rtl"] .btn-down::after{transform:rotate(-90deg)}
 
-/* ─── hero · "The Journey Canvas" ─────────────────────────────── */
-.hero-sec{position:relative;padding-block:clamp(56px,8vw,112px) clamp(72px,9vw,120px);overflow:hidden;isolation:isolate}
-/* bottom fade — dissolves the horizon into the About section for a smooth handoff */
+/* ─── hero ─────────────────────────────────────────────────────── */
+.hero-sec{position:relative;padding-block:clamp(56px,8vw,112px) clamp(72px,9vw,120px);overflow:hidden}
+/* bottom fade — dissolves the journey line / glow into the About section for a smooth handoff */
 .hero-sec::after{content:"";position:absolute;inset-inline:0;bottom:0;height:clamp(90px,14vw,180px);background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none;z-index:2}
+.hero-aurora{position:absolute;inset:0;pointer-events:none;z-index:0;will-change:transform}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(64px);will-change:transform}
+.orb-a{width:min(52vw,640px);height:min(52vw,640px);top:-18%;inset-inline-end:-10%;background:radial-gradient(50% 50% at 50% 50%,color-mix(in oklch,var(--accent-2) 30%,transparent),transparent 70%);animation:orbDrift 24s ease-in-out infinite}
+@keyframes orbDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,2.5%,0) scale(1.03)}}
+[data-theme="dark"] .hero-aurora{opacity:.85}
 
-/* animated aurora field — daylight sky (light) / midnight engineering (dark).
-   Soft OKLCH ribbons drift slowly (pure CSS, no animation library) behind the
-   portrait and continue down into the body, so the hero and About share one
-   continuous sky. */
-.hero-aurora{position:absolute;top:-64px;inset-inline:0;height:calc(100% + 64px);pointer-events:none;z-index:0;will-change:transform;overflow:hidden}
-.hero-aurora::before{content:"";position:absolute;inset:0;
-  background:
-    radial-gradient(92% 70% at 74% 6%, color-mix(in oklch,var(--glow) 62%,transparent), transparent 64%),
-    radial-gradient(56% 46% at 12% 26%, color-mix(in oklch,var(--accent-2) 13%,transparent), transparent 70%),
-    linear-gradient(180deg,color-mix(in oklch,var(--accent-softer) 55%,transparent),transparent 52%)}
-[data-theme="dark"] .hero-aurora::before{opacity:.85}
-/* drifting aurora ribbons — large, soft gradient fields that never animate
-   layout properties, only composited transform */
-.aurora-ribbon{position:absolute;border-radius:50%;will-change:transform;pointer-events:none}
-.ribbon-a{width:min(52vw,620px);aspect-ratio:1;inset-inline-end:-8%;top:-14%;
-  background:radial-gradient(60% 60% at 50% 50%,color-mix(in oklch,var(--accent-2) 30%,transparent),transparent 72%);
-  animation:auroraA 22s var(--ease-smooth) infinite alternate}
-.ribbon-b{width:min(44vw,520px);aspect-ratio:1;inset-inline-start:-10%;top:24%;
-  background:radial-gradient(60% 60% at 50% 50%,color-mix(in oklch,var(--accent) 17%,transparent),transparent 74%);
-  animation:auroraB 28s var(--ease-smooth) infinite alternate}
-.ribbon-c{width:min(38vw,460px);aspect-ratio:1;inset-inline-start:34%;bottom:-14%;
-  background:radial-gradient(60% 60% at 50% 50%,color-mix(in oklch,var(--glow) 40%,transparent),transparent 76%);
-  animation:auroraC 34s var(--ease-smooth) infinite alternate}
-[data-theme="dark"] .aurora-ribbon{opacity:.72}
-@keyframes auroraA{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-4%,2%,0) scale(1.1)}}
-@keyframes auroraB{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(3%,-3%,0) scale(1.07)}}
-@keyframes auroraC{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2%,-3%,0) scale(1.12)}}
-/* the glowing band — a horizon, not a blob */
-.hero-horizon-glow{position:absolute;inset-inline:0;bottom:4%;height:clamp(160px,24vw,300px);
-  background:
-    radial-gradient(70% 100% at 58% 100%, color-mix(in oklch,var(--glow) 44%,transparent), transparent 70%),
-    linear-gradient(180deg,transparent,color-mix(in oklch,var(--accent) 9%,transparent) 46%,transparent 100%);
-  -webkit-mask-image:linear-gradient(180deg,transparent,black 30%,black 60%,transparent);
-  mask-image:linear-gradient(180deg,transparent,black 30%,black 60%,transparent)}
-
-/* signature trajectory line — a bold technical stroke that arcs behind the
-   portrait and flows out of the hero into the body; mirrored in RTL so it
-   always exits the portrait side */
+/* signature journey line — fine technical stroke flowing from behind the
+   portrait down into the body; mirrored in RTL so it always exits the portrait side */
 .hero-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;will-change:transform;overflow:visible}
 [dir="rtl"] .hero-line{transform:scaleX(-1)}
-.hero-line-path{fill:none;stroke:url(#jlineGrad);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.62;stroke-dasharray:1600;stroke-dashoffset:1600;animation:lineDraw 1.8s var(--ease-emphasis) .5s forwards}
-[data-theme="dark"] .hero-line-path{opacity:.78}
+.hero-line-path{fill:none;stroke:url(#jlineGrad);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.5;stroke-dasharray:1500;stroke-dashoffset:1500;animation:lineDraw 1.7s var(--ease-emphasis) .45s forwards}
+[data-theme="dark"] .hero-line-path{opacity:.68}
 @keyframes lineDraw{to{stroke-dashoffset:0}}
-.hero-line-node{fill:var(--accent);opacity:.95}
-.hero-line-node.dot-2,.hero-line-node.dot-3{opacity:.5}
-/* comet — a bright node that travels the trajectory line (journey in motion);
-   it trails a soft glow and loops endlessly once the line has drawn in */
-.hero-line-comet{fill:var(--accent-ink);stroke:var(--accent);stroke-width:2.5;opacity:0;will-change:transform;
-  offset-path:path("M 1180 96 C 840 240, 470 470, 150 904");offset-rotate:0deg;
-  animation:cometRun 6s var(--ease-smooth) 2.6s infinite;filter:drop-shadow(0 0 6px var(--accent))}
-@keyframes cometRun{0%{offset-distance:0%;opacity:0}4%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
-
-/* the portrait presented as a technical plate — offset rail frame, coordinate
-   tick, figure label, and axis legend; integrated, not floating cards */
+.hero-line-node{fill:var(--accent);opacity:.9}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4.5vw,72px);align-items:center;position:relative;z-index:3}
 .hero-overline{margin-bottom:22px}
 .pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;animation:pulseDot 2.4s ease-in-out infinite}
 @keyframes pulseDot{0%,100%{opacity:.4;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
 .hero-h1{font-family:var(--font-display);font-size:var(--fs-hero);line-height:1.02;letter-spacing:-.028em;font-weight:800;margin:0}
-/* masked line reveal — each headline line rises out of a clipping mask for a
-   memorable entrance (adapted from the MaskedHeading concept, CSS-native) */
-.hero-h1-mask{display:block;overflow:hidden;padding-block:.06em;margin-block:-.06em}
-.hero-h1-line{display:block;transform:translateY(115%);animation:heroLineRise 1.05s var(--ease-emphasis) .5s forwards;will-change:transform}
-.hero-h1-mask:nth-child(2) .hero-h1-line{animation-delay:.66s}
-@keyframes heroLineRise{to{transform:translateY(0)}}
 .hero-lead{margin-top:22px;font-size:19px;line-height:1.6;color:var(--muted);max-width:44ch}
 .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:34px}
 /* quiet secondary CTA — a text link, so the primary button owns the hierarchy */
@@ -236,27 +189,20 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 .hero-arc i{width:26px;height:1px;background:linear-gradient(90deg,var(--accent),transparent);opacity:.6}
 .hero-arc b{color:var(--accent);font-weight:500}
 [dir="rtl"] .hero-arc i{background:linear-gradient(270deg,var(--accent),transparent)}
-
 .hero-visual{position:relative;will-change:transform}
 .portrait-frame{position:relative;max-width:430px;margin-inline:auto;will-change:transform}
-/* offset technical rail — a fine outer frame like an engineering drawing */
-.portrait-rail{position:absolute;inset:0;border:1px solid color-mix(in oklch,var(--accent) 34%,var(--border));border-radius:clamp(24px,3.4vw,36px);transform:translate(clamp(10px,1.6vw,18px),clamp(10px,1.6vw,18px));z-index:0;pointer-events:none}
-[dir="rtl"] .portrait-rail{transform:translate(clamp(-10px,-1.6vw,-18px),clamp(10px,1.6vw,18px))}
-.portrait-glow{position:absolute;inset:-12% -8%;background:radial-gradient(52% 52% at 50% 34%,var(--glow),transparent 74%);opacity:.8;z-index:0;animation:glowPulse 6s ease-in-out infinite;will-change:transform,opacity;pointer-events:none}
+.portrait-glow{position:absolute;inset:-12% -8%;background:radial-gradient(52% 52% at 50% 34%,var(--glow),transparent 74%);opacity:.8;z-index:0;animation:glowPulse 6s ease-in-out infinite;will-change:transform,opacity}
 @keyframes glowPulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:.7;transform:scale(1.04)}}
-.hero-coord{position:absolute;top:-24px;inset-inline-end:8px;z-index:5;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:color-mix(in oklch,var(--bg) 72%,transparent);padding:4px 8px;border:1px solid var(--border);border-radius:8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .hero-ph{position:relative;aspect-ratio:3/4;border-radius:clamp(20px,3vw,32px);overflow:hidden;background:linear-gradient(160deg,color-mix(in oklch,var(--glow) 85%,transparent),color-mix(in oklch,var(--bg) 40%,var(--accent-soft))),var(--surface);border:1px solid var(--border);box-shadow:0 34px 70px -34px color-mix(in oklch,var(--fg) 45%,transparent);isolation:isolate;transform:translateZ(0)}
 .hero-ph::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 58%,color-mix(in oklch,var(--bg) 55%,transparent) 100%);opacity:.35;pointer-events:none}
 .hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;z-index:1;transition:transform var(--motion-slow) var(--ease-smooth);will-change:transform}
-/* figure label — anchored plate at the portrait's lower edge */
-.hero-caption{position:absolute;bottom:18px;inset-inline-start:18px;z-index:4;display:flex;align-items:center;gap:10px;padding:11px 16px;background:color-mix(in oklch,var(--surface) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 40px -20px color-mix(in oklch,var(--fg) 45%,transparent);font-size:13px;font-weight:600}
+/* integrated caption plate — anchors the portrait like a framed portfolio piece */
+.hero-caption{position:absolute;bottom:-16px;inset-inline-end:-6px;z-index:4;display:flex;align-items:center;gap:10px;padding:11px 16px;background:color-mix(in oklch,var(--surface) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 40px -20px color-mix(in oklch,var(--fg) 45%,transparent);font-size:13px;font-weight:600;animation:floatEl 6s ease-in-out infinite}
 .hero-caption .mono{font-family:var(--font-mono);font-size:11px;padding:3px 7px;border-radius:7px;background:var(--accent-soft);color:var(--accent)}
-/* axis legend — technical strip below the plate */
-.hero-legend{display:flex;align-items:center;gap:16px;margin-top:34px;font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
-.hero-legend .legend-item{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono)}
-.hero-legend b{color:var(--accent);font-weight:500}
-.hero-legend i{width:1px;height:16px;background:var(--border)}
-
+.chip{position:absolute;z-index:3;display:flex;align-items:center;gap:9px;padding:10px 14px;background:color-mix(in oklch,var(--surface) 78%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 34px -18px color-mix(in oklch,var(--fg) 40%,transparent);font-size:13px;font-weight:600;animation:floatEl 6s ease-in-out infinite}
+.chip .mono{font-family:var(--font-mono);font-size:11px;padding:3px 7px;border-radius:7px;background:var(--accent-soft);color:var(--accent)}
+.chip-c1{top:7%;inset-inline-start:-26px}
+.chip-c2{top:44%;inset-inline-end:-24px;animation-delay:1.2s}
 .hero-reveal{opacity:0;transform:translateY(22px);filter:blur(6px);animation:heroUp .8s cubic-bezier(.22,.9,.28,1) forwards}
 .hero-reveal:nth-child(1){animation-delay:.35s}
 .hero-reveal:nth-child(2){animation-delay:.6s}
@@ -604,20 +550,17 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 }
 @media (max-width:560px){
   .who-identities{grid-template-columns:1fr}
-  .hero-caption{bottom:12px;inset-inline:14px}
-  .hero-legend{flex-direction:column;align-items:flex-start;gap:8px}
-  .hero-legend i{width:16px;height:1px}
-  .hero-coord{top:-20px}
+  .hero-caption{bottom:-12px}
+  .chip-c1{inset-inline-start:-8px}
+  .chip-c2{inset-inline-end:-8px}
   .nav-tools .nav-cta{display:none}
   .foot-legal{flex-direction:column}
-  .floating-element,.hero-caption{animation-play-state:paused}
-  .portrait-glow,.aurora-ribbon{animation-play-state:paused}
+  .floating-element,.chip,.hero-caption{animation-play-state:paused}
+  .portrait-glow{animation-play-state:paused}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .reveal,.reveal-blur,.hero-reveal,.hero-visual,.image-reveal,.stagger>*{opacity:1;transform:none;filter:none;clip-path:none}
-  .hero-h1-line{transform:none}
-  .hero-line-comet{opacity:0}
   .phil-stmt .philosophy-line{opacity:1;transform:none}
   .success-mark{opacity:1;transform:none}
   .trial-box::before{opacity:0}
