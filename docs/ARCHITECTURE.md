@@ -75,7 +75,8 @@ flowchart TD
 | `src/components/MobileCTA.tsx` | Sticky bottom CTA, shown past hero and hidden inside the booking section. |
 | `src/components/Lightbox.tsx` | Accessible fullscreen image viewer: Escape/backdrop close, body scroll lock, focus return, enter/exit transitions. |
 | `src/components/ExpandableImage.tsx` | Wraps any `<img>` in a zoom button with a "view" affordance; opens the shared `Lightbox`. |
-| `src/hooks/useJson.ts` | Typed fetch helper for static `public/*.json` files (null until loaded; graceful failure). |
+| `src/hooks/useJson.ts` | Typed fetch helper for static `public/*.json` files (null until loaded; graceful failure). Dedupes concurrent fetches per path via a module-level promise cache. |
+| `src/hooks/usePrefersReducedMotion.ts` | Shared reactive `prefers-reduced-motion` hook used by every scroll/animation component. |
 | `src/pages/Home/index.tsx` | Composes the 15 section components in order. |
 | `src/pages/Home/*.tsx` | One presentational section each; the interactive ones (`Journey`, `Philosophy`, `Booking`, `FAQ`) own their own hooks/state. |
 | `src/index.css` | Entire design system: OKLCH tokens, light/dark themes, RTL handling, reveal/motion classes, responsive rules. |

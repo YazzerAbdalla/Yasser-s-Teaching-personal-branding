@@ -25,7 +25,7 @@ Small one-lines in sections like `/** Hero component. */` are common as a second
 ## Folder / Module Structure
 
 - `src/components/` — shared chrome components (Nav, Footer, MobileCTA) + reusable primitives (Lightbox, ExpandableImage).
-- `src/hooks/` — small shared hooks (useJson, the typed fetch helper for static `public/*.json`).
+- `src/hooks/` — small shared hooks (`useJson`, the typed fetch helper for static `public/*.json`; `usePrefersReducedMotion`, the shared reduced-motion guard).
 - `src/pages/Home/` — one file per landing section + `index.tsx` that composes them.
 - `src/context/` — global context (one file, exports provider + hook).
 - `src/layouts/` — page shells.
