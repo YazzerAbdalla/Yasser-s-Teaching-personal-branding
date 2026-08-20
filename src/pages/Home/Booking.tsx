@@ -41,7 +41,10 @@ type FormAction =
   | { type: "reset" };
 
 /** Reducer keeps every field update as a functional, independent transition. */
-function formReducer(state: BookingFormData, action: FormAction): BookingFormData {
+function formReducer(
+  state: BookingFormData,
+  action: FormAction,
+): BookingFormData {
   switch (action.type) {
     case "field":
       return { ...state, [action.name]: action.value };
@@ -54,10 +57,32 @@ function formReducer(state: BookingFormData, action: FormAction): BookingFormDat
  * failure must never block the success screen or surface to the visitor. */
 async function notifyTelegram(data: BookingFormData, lang: string) {
   try {
-    await fetch("/api/telegram-notify", {
+    const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+    const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+
+    const formattedText = `✉️ *New Registration Details*
+      👤 *Student:* ${data.student}
+      👥 *Parent:* ${data.parent}
+      📞 *Phone:* ${data.phone}
+      🎓 *Grade:* ${data.grade}
+      💻 *Experience:* ${data.experience}
+      🌐 *Language:* ${lang}
+      ⏰ *Time:* ${data.time}
+      💬 *Message:* ${data.message}`;
+
+    const telegramPayload = {
+      chat_id: CHAT_ID,
+      text: formattedText,
+      parse_mode: "Markdown", // Optional: allows bold text using asterisks
+    };
+
+    await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...data, lang, submittedAt: new Date().toISOString() }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(telegramPayload),
     });
   } catch {
     /* best-effort only — notification failures are logged server-side */
@@ -123,7 +148,11 @@ export default function Booking() {
                     placeholder={t("ph_name")}
                     value={formData.student}
                     onChange={(e) =>
-                      dispatch({ type: "field", name: "student", value: e.target.value })
+                      dispatch({
+                        type: "field",
+                        name: "student",
+                        value: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -139,7 +168,11 @@ export default function Booking() {
                     placeholder={t("ph_parent")}
                     value={formData.parent}
                     onChange={(e) =>
-                      dispatch({ type: "field", name: "parent", value: e.target.value })
+                      dispatch({
+                        type: "field",
+                        name: "parent",
+                        value: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -155,7 +188,11 @@ export default function Booking() {
                     placeholder={t("ph_phone")}
                     value={formData.phone}
                     onChange={(e) =>
-                      dispatch({ type: "field", name: "phone", value: e.target.value })
+                      dispatch({
+                        type: "field",
+                        name: "phone",
+                        value: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -167,7 +204,11 @@ export default function Booking() {
                     name="grade"
                     value={formData.grade}
                     onChange={(e) =>
-                      dispatch({ type: "field", name: "grade", value: e.target.value })
+                      dispatch({
+                        type: "field",
+                        name: "grade",
+                        value: e.target.value,
+                      })
                     }
                   >
                     <option value="1st year — secondary">
@@ -190,15 +231,17 @@ export default function Booking() {
                     name="experience"
                     value={formData.experience}
                     onChange={(e) =>
-                      dispatch({ type: "field", name: "experience", value: e.target.value })
+                      dispatch({
+                        type: "field",
+                        name: "experience",
+                        value: e.target.value,
+                      })
                     }
                   >
                     <option value="None — first time coding">
                       {t("exp_opt0")}
                     </option>
-                    <option value="A little experience">
-                      {t("exp_opt1")}
-                    </option>
+                    <option value="A little experience">{t("exp_opt1")}</option>
                     <option value="Comfortable with basics">
                       {t("exp_opt2")}
                     </option>
@@ -213,15 +256,17 @@ export default function Booking() {
                     name="time"
                     value={formData.time}
                     onChange={(e) =>
-                      dispatch({ type: "field", name: "time", value: e.target.value })
+                      dispatch({
+                        type: "field",
+                        name: "time",
+                        value: e.target.value,
+                      })
                     }
                   >
                     <option value="Afternoon (3 – 6 PM)">
                       {t("time_opt1")}
                     </option>
-                    <option value="Evening (6 – 9 PM)">
-                      {t("time_opt2")}
-                    </option>
+                    <option value="Evening (6 – 9 PM)">{t("time_opt2")}</option>
                     <option value="Weekend">{t("time_opt3")}</option>
                     <option value="Flexible">{t("time_opt4")}</option>
                   </select>
@@ -235,7 +280,11 @@ export default function Booking() {
                     placeholder={t("ph_msg")}
                     value={formData.message}
                     onChange={(e) =>
-                      dispatch({ type: "field", name: "message", value: e.target.value })
+                      dispatch({
+                        type: "field",
+                        name: "message",
+                        value: e.target.value,
+                      })
                     }
                   />
                 </div>
