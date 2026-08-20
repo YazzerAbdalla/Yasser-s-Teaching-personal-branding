@@ -1,17 +1,12 @@
 /**
- * @fileoverview Hero section — "The Journey Canvas": an editorial composition
- * built around Yasser's portrait presented as a technical plate. A bold
- * trajectory line (student → engineer → instructor) arcs behind the portrait
- * and flows out of the hero into the About section, handing the scroll off to
- * the body. An animated aurora field (daylight / midnight engineering)
- * continues the section into the next one. On scroll the layers drift at
- * different speeds, and a comet node travels the trajectory line.
+ * @fileoverview Hero section — editorial header built around Yasser's portrait,
+ * the signature "journey line" stroke that flows down into the body, ambient
+ * sky glow, an identity arc strip (student → engineer → instructor), and CTAs.
+ * On scroll the layers move at different speeds for a subtle depth handoff.
  */
 
 import { useEffect, useRef } from "react";
 import { useSite } from "../../context/SiteContext";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { useRevealOnScroll } from "../../hooks/useRevealOnScroll";
 import ExpandableImage from "../../components/ExpandableImage";
 
 /**
@@ -20,17 +15,13 @@ import ExpandableImage from "../../components/ExpandableImage";
 export default function Hero() {
   const { t } = useSite();
   const visualRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const reduceMotion = usePrefersReducedMotion();
 
-  // The portrait sits above the fold, so it must be revealed on mount — the
-  // global sweep in RootLayout covers it too, but this ref-bound hook
-  // guarantees `.in` is applied immediately (never gated on a scroll event).
-  useRevealOnScroll(imgRef);
-
-  // Layered parallax: the portrait, the journey line, and the horizon glow move
-  // at different speeds so the hero hands off to the body with a sense of depth.
+  // Layered parallax: the portrait, the journey line, and the sky glow move at
+  // different speeds so the hero hands off to the body with a sense of depth.
   useEffect(() => {
+    const reduceMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return;
 
     let ticking = false;
@@ -42,50 +33,39 @@ export default function Hero() {
           const visual = visualRef.current;
           if (!visual) return;
           const y = window.scrollY;
-
+          if (y <= 0) return;
+          const tMax = Math.min(y * 0.16, 72);
           const frame = visual.querySelector<HTMLElement>(".portrait-frame");
-          if (frame) {
-            const tMax = Math.min(y * 0.16, 72);
-            frame.style.transform = y > 0 ? `translateY(${tMax}px)` : "";
-          }
+          if (frame) frame.style.transform = `translateY(${tMax}px)`;
 
           const hero = visual.closest<HTMLElement>(".hero-sec");
           if (!hero) return;
           const line = hero.querySelector<SVGElement>(".hero-line");
-          const sky = hero.querySelector<HTMLElement>(".hero-aurora");
+          const aurora = hero.querySelector<HTMLElement>(".hero-aurora");
           const lineY = Math.min(y * 0.06, 28);
-          const skyY = Math.min(y * 0.1, 40);
-          // keep the RTL mirror (set in CSS) when the inline parallax applies
-          const rtl = document.documentElement.dir === "rtl";
+          const auroraY = Math.min(y * 0.1, 40);
           if (line) {
-            line.style.transform =
-              y > 0 ? `translateY(${lineY}px)${rtl ? " scaleX(-1)" : ""}` : "";
+            // keep the RTL mirror (set in CSS) when the inline parallax applies
+            const rtl = document.documentElement.dir === "rtl";
+            line.style.transform = `translateY(${lineY}px)${rtl ? " scaleX(-1)" : ""}`;
           }
-          if (sky) {
-            sky.style.transform = y > 0 ? `translateY(${skyY}px)` : "";
-          }
+          if (aurora) aurora.style.transform = `translateY(${auroraY}px)`;
         });
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [reduceMotion]);
+  }, []);
 
   return (
     <section className="hero-sec" data-od-id="hero" id="top">
-      {/* animated aurora field — daylight in light mode, midnight engineering
-          in dark. Soft OKLCH ribbons drift slowly and bleed down into the
-          About section for a continuous sky (pure CSS, no animation lib). */}
+      {/* restrained sky glow — the "hope" wash, not a drifting blob pair */}
       <div className="hero-aurora" aria-hidden="true">
-        <i className="aurora-ribbon ribbon-a" />
-        <i className="aurora-ribbon ribbon-b" />
-        <i className="aurora-ribbon ribbon-c" />
-        <i className="hero-horizon-glow" />
+        <i className="hero-orb orb-a" />
       </div>
 
-      {/* signature trajectory line — arcs behind the portrait and flows out of
-          the hero into the body; mirrored in RTL so it always exits the
-          portrait side. Nodes mark the journey: student → engineer → instructor. */}
+      {/* signature journey line — emerges behind the portrait and flows down
+          into the body; mirrored in RTL so it always exits the portrait side */}
       <svg
         className="hero-line"
         viewBox="0 0 1440 900"
@@ -100,17 +80,12 @@ export default function Hero() {
         </defs>
         <path
           className="hero-line-path"
-          d="M 1180 96 C 840 240, 470 470, 150 904"
+          d="M 1120 96 C 780 224, 470 460, 700 904"
         />
-        <circle className="hero-line-node" cx="1180" cy="96" r="4.5" />
-        <circle className="hero-line-node dot-2" cx="824" cy="242" r="3" />
-        <circle className="hero-line-node dot-3" cx="468" cy="492" r="3" />
-        {/* comet — a bright node that travels the trajectory, journey in motion */}
-        <circle className="hero-line-comet" r="5" />
+        <circle className="hero-line-node" cx="1120" cy="96" r="4.5" />
       </svg>
 
       <div className="bg-grid" aria-hidden="true" />
-
       <div className="container hero-grid">
         <div className="hero-copy">
           <div className="hero-overline hero-reveal">
@@ -119,15 +94,10 @@ export default function Hero() {
               {t("hero_eyebrow")}
             </span>
           </div>
-          <h1 className="hero-h1">
-            <span className="hero-h1-mask">
-              <span className="hero-h1-line">{t("hero_h1a")}</span>
-            </span>
-            <span className="hero-h1-mask">
-              <span className="hero-h1-line grad gradient-text">
-                {t("hero_h1b")}
-              </span>
-            </span>
+          <h1 className="hero-h1 hero-reveal">
+            <span>{t("hero_h1a")}</span>
+            <br />
+            <span className="grad gradient-text">{t("hero_h1b")}</span>
           </h1>
           <p className="hero-lead hero-reveal">{t("hero_lead")}</p>
           <div className="hero-cta hero-reveal">
@@ -149,19 +119,11 @@ export default function Hero() {
             <b>{t("arc_instructor")}</b>
           </div>
         </div>
-
         <div className="hero-visual" ref={visualRef}>
           <div className="portrait-frame">
-            {/* offset technical rail — frames the plate like an engineering drawing */}
-            <div className="portrait-rail" aria-hidden="true" />
             <div className="portrait-glow" aria-hidden="true" />
-            {/* coordinate tick — geo/technical accent */}
-            <span className="hero-coord mono" aria-hidden="true">
-              {t("hero_coord")}
-            </span>
             <div className="hero-ph">
               <ExpandableImage
-                imgRef={imgRef}
                 imgClassName="hero-image-motion image-reveal"
                 src="/YASSER-SUIT-PHOTO.jpeg"
                 alt="Yasser Abdullah in a suit"
@@ -172,22 +134,17 @@ export default function Hero() {
                 loading="eager"
               />
             </div>
-            {/* figure label — an anchored plate, not a floating card */}
             <div className="hero-caption">
-              <span className="mono">{t("hero_fig")}</span>
+              <span className="mono">&lt;/&gt;</span>
               <span>{t("chip_full")}</span>
             </div>
-            {/* axis legend — integrated strip below the plate */}
-            <div className="hero-legend" aria-hidden="true">
-              <span className="legend-item">
-                <b className="mono">AI</b>
-                <span>{t("hero_legend_1")}</span>
-              </span>
-              <i />
-              <span className="legend-item">
-                <b className="mono">Node.js</b>
-                <span>{t("hero_legend_2")}</span>
-              </span>
+            <div className="chip chip-c1">
+              <span className="mono">AI</span>
+              <span>{t("chip_ai")}</span>
+            </div>
+            <div className="chip chip-c2">
+              <span className="mono">Node.js</span>
+              <span>{t("chip_backend")}</span>
             </div>
           </div>
         </div>
