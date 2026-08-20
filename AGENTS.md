@@ -12,6 +12,7 @@ The `docs/` folder is the source of truth for context (kept accurate to the code
 
 - `PROJECT.md` — orientation, structure, status, commands
 - `ARCHITECTURE.md` — component tree, data flows, lifecycle
+- `DESIGN.md` — the implemented design system (tokens, typography, components, sections, motion) — **must-read before any UI task**
 - `CONVENTIONS.md` — coding/style conventions (must-read before editing)
 - `DEVELOPMENT.md` — verified local commands and common tasks
 - `DATABASE.md`, `API.md`, `TESTING.md` — all currently "none" (read them before assuming otherwise)
@@ -21,14 +22,16 @@ The `docs/` folder is the source of truth for context (kept accurate to the code
 ## Before Making Changes
 
 1. Read the relevant documentation (at minimum `docs/PROJECT.md` and `docs/CONVENTIONS.md`).
-2. Inspect the existing implementation — match its patterns rather than introducing new ones.
-3. Understand dependencies and side effects (e.g., every visible string flows through `t()`; changing `SiteContext` affects the whole app; adding an i18n key but no component rule, or a component string but no key, breaks copy).
-4. Follow existing project conventions (see below).
-5. Avoid unnecessary refactoring. Do not "modernize" what works.
+2. **Before any UI task, read `docs/DESIGN.md`** — it is the global reference for the implemented design system; match its tokens and patterns.
+3. Inspect the existing implementation — match its patterns rather than introducing new ones.
+4. Understand dependencies and side effects (e.g., every visible string flows through `t()`; changing `SiteContext` affects the whole app; adding an i18n key but no component rule, or a component string but no key, breaks copy).
+5. Follow existing project conventions (see below).
+6. Avoid unnecessary refactoring. Do not "modernize" what works.
 
 ## Golden Rules of This Project
 
 - **Authenticity is a hard product rule (from the PRD):** never invent jobs, certifications, testimonials, student results, companies, awards, or achievements. Always use placeholders for missing proof. Never generate fake certificates or photos.
+- **Match every task with `docs/DESIGN.md`:** read it before writing any UI and follow its tokens, component vocabulary, section patterns, and motion rules.
 - **Every visible string must come from `i18n.ts`** via `t("key")`. Keep text bilingual (`{ en, ar }`). Default language is Arabic; the site must remain RTL-correct.
 - **Use only OKLCH design tokens** from `index.css` (`var(--...)`). Do not hardcode colors. New CSS must respect `[data-theme="dark"]`, `[dir="rtl"]` (use logical properties), and `prefers-reduced-motion`.
 - **Package manager is pnpm.** Never regenerate or trust `package-lock.json`. Run `pnpm` commands, not `npm`.

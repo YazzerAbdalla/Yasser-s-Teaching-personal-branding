@@ -3,8 +3,22 @@
   "mcp": {
     "open-design": {
       "type": "local",
-      "command": ["pnpm", "exec", "od", "mcp"],
+      "command": [
+        "pnpm",
+        "exec",
+        "od",
+        "mcp"
+      ],
       "cwd": "D:/Backup/Tools/open-design"
+    },
+    "shadcn": {
+      "type": "local",
+      "command": [
+        "npx",
+        "shadcn@latest",
+        "mcp"
+      ],
+      "enabled": true
     }
   }
 }

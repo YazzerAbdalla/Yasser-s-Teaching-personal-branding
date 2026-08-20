@@ -64,6 +64,17 @@ Serves the built `dist/` locally so you can verify the production bundle.
 
 **Not present.** There are no `Dockerfile`, `docker-compose*`, or container configs. Deployment is plain static hosting.
 
+## shadcn MCP (React Bits browsing)
+
+The project registers the official **shadcn MCP server** so agents can browse React Bits components:
+
+- **Config:** `opencode.json` adds the `shadcn` local server (`npx shadcn@latest mcp`). The `shadcn` CLI is a devDependency.
+- **Registries:** `components.json` declares the `@react-bits` registry (`https://reactbits.dev/r/{name}.json`) plus the built-in `@shadcn`.
+- **Tools:** `get_project_registries`, `list_items_in_registries`, `search_items_in_registries`, `view_items_in_registries`, `get_item_examples_from_registries`, `get_add_command_for_items`.
+- Item names use the registry prefix, e.g. `@react-bits/Aurora-TS-CSS`. Viewing an item returns metadata and dependencies (e.g. Aurora needs `ogl`).
+- React Bits components are **reference only** — this repo forbids heavy animation deps (`ogl`, `three`, `gsap`, `motion`). Adapt techniques natively with CSS + `IntersectionObserver`.
+- Respawn/reset: `npx shadcn@latest mcp init --client opencode` (registers the server in `opencode.json`); add the registry block to `components.json` if missing.
+
 ## Working With Content
 
 There is no CMS. All copy is edited in code:

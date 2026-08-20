@@ -84,7 +84,7 @@ Static content lists are declared as module-level `const` arrays typed with loca
 - RTL: the rule-writing style is `inset-inline-start/end`, `margin-inline`, `[dir="rtl"]` override blocks. Avoid hardcoded `left/right` in new code.
 - Reduced motion: final `@media (prefers-reduced-motion: reduce)` block forces instant transitions and full visibility.
 - Responsive: mobile-first grid layouts; breakpoints at `920px` and `560px`, collapsing numbered lists and grids to single-column.
-- Animations are driven by an `.in` class added by `RootLayout`'s observer (`.reveal`, `.reveal-blur`, `.image-reveal`, `.stagger`, `.tech-line`, `.hero-reveal`, `.hero-visual`).
+- Animations are driven by an `.in` class added by `RootLayout`'s observer (`.reveal`, `.reveal-blur`, `.image-reveal`, `.stagger`, `.tech-line`, `.hero-reveal`, `.hero-visual`, `.who-thread`).
 
 ## Validation
 

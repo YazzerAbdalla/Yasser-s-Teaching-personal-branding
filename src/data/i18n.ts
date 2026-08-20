@@ -39,6 +39,10 @@ export const I18N: I18nDictionary = {
   chip_full: { en: "Full-Stack Developer", ar: "مطوّر Full-Stack" },
   chip_ai: { en: "Code & Ideas", ar: "كود وأفكار" },
   chip_backend: { en: "Backend Engineer", ar: "مهندس Backend" },
+  hero_fig: { en: "fig. 01", ar: "شكل 01" },
+  hero_coord: { en: "30.04° N — 31.24° E", ar: "30.04° ش — 31.24° ق" },
+  hero_legend_1: { en: "AI · Code & Ideas", ar: "ذكاء اصطناعي · كود وأفكار" },
+  hero_legend_2: { en: "Node.js · Backend", ar: "Node.js · Backend" },
   who_badge: { en: "2022 – 2026 · Computer Science", ar: "2022 – 2026 · علوم الحاسب" },
   about_eyebrow: { en: "Who Am I?", ar: "من أنا؟" },
   about_h2: {

@@ -42,6 +42,7 @@ Teaching philosophy: **"Don't just learn code. Learn to think."**
 ├── package-lock.json          # STALE npm lock — legacy artifact, mismatched
 ├── tsconfig.json              # TS strict, bundler resolution, noEmit
 ├── vite.config.ts             # minimal Vite + React plugin config
+├── components.json            # shadcn MCP config — @react-bits registry for browsing (reference only)
 ├── .gitignore                 # ignores node_modules, dist, logs, editor files
 ├── public/                    # static assets served at site root
 │   ├── *.jpeg/.jpg/.png/.webp # photos, certificates, project screenshots
@@ -77,7 +78,7 @@ Teaching philosophy: **"Don't just learn code. Learn to think."**
 
 1. **SiteContext** (`src/context/SiteContext.tsx`) — the only global state. Exposes `lang` (default `"ar"`), `theme` (light/dark), `toggleLang()`, `toggleTheme()`, and `t(key)`. Persists to `localStorage` (`ya-lang`, `ya-theme`) and applies `lang`, `dir`, `data-theme` attributes to `<html>`.
 2. **i18n dictionary** (`src/data/i18n.ts`) — every copy string as `{ en, ar }`. Used via `t()`.
-3. **RootLayout** — page shell; runs the reveal-element IntersectionObserver (classes `.reveal`, `.reveal-blur`, `.hero-reveal`, `.hero-visual`, `.image-reveal`, `.tech-line`).
+3. **RootLayout** — page shell; runs the reveal-element IntersectionObserver (classes `.reveal`, `.reveal-blur`, `.hero-reveal`, `.hero-visual`, `.image-reveal`, `.tech-line`, `.who-thread`).
 4. **Home sections** (`src/pages/Home/*`) — 15 section components composed in `Home/index.tsx` (Hero, About, Journey, Education, Experience, WhatIDo, WhyProgramming, Philosophy, HowITeach, WhatLearn, Proof, TrialCTA, Booking, FAQ).
 5. **Booking form** (`src/pages/Home/Booking.tsx`) — Zod-validated lead form. **Success state only — nothing is submitted anywhere.**
 

@@ -13,6 +13,11 @@ export default function About() {
 
   return (
     <section className="section who has-aura fade" data-od-id="about" id="about">
+      {/* journey-line handoff — a fine vertical thread that continues the hero's
+          trajectory line into the body, drawing in as the section reveals */}
+      <div className="who-thread" aria-hidden="true">
+        <i />
+      </div>
       <div className="container who-grid">
         <div className="reveal reveal-left">
           <div className="who-ph">

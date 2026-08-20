@@ -23,7 +23,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const revealEls = document.querySelectorAll(
-      ".reveal, .reveal-blur, .hero-reveal, .hero-visual, .image-reveal, .tech-line"
+      ".reveal, .reveal-blur, .hero-reveal, .hero-visual, .image-reveal, .tech-line, .who-thread"
     );
 
     if (reduceMotion || !("IntersectionObserver" in window)) {
