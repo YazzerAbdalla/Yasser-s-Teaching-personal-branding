@@ -69,7 +69,7 @@ flowchart TD
 | `src/context/SiteContext.tsx` | Source of truth for `lang`, `theme`, `t()`. Persists via `localStorage`, syncs attributes on `<html>`. |
 | `src/data/i18n.ts` | The translation dictionary (`I18N`), `Lang` and `I18nEntry` types. |
 | `src/data/journey.ts` | Ordered journey milestones array (`JOURNEY`), each `{ t, tag, d }` × `{ en, ar }`. |
-| `src/layouts/RootLayout.tsx` | Global shell + the page-wide IntersectionObserver reveal engine. |
+| `src/layouts/RootLayout.tsx` | Global shell + the page-wide reveal sweep via the shared `useRevealOnScroll` hook. |
 | `src/components/Nav.tsx` | Sticky header: scroll shadow, burger menu, lang toggle, theme toggle, CTA. |
 | `src/components/Footer.tsx` | Brand/site/connect columns + legal bar. Connect links fetched from `public/contacts.json` via `useJson`. |
 | `src/components/MobileCTA.tsx` | Sticky bottom CTA, shown past hero and hidden inside the booking section. |
@@ -77,6 +77,7 @@ flowchart TD
 | `src/components/ExpandableImage.tsx` | Wraps any `<img>` in a zoom button with a "view" affordance; opens the shared `Lightbox`. |
 | `src/hooks/useJson.ts` | Typed fetch helper for static `public/*.json` files (null until loaded; graceful failure). Dedupes concurrent fetches per path via a module-level promise cache. |
 | `src/hooks/usePrefersReducedMotion.ts` | Shared reactive `prefers-reduced-motion` hook used by every scroll/animation component. |
+| `src/hooks/useRevealOnScroll.ts` | The single shared `.in`-trigger engine: accepts a selector (global sweep, used by `RootLayout`) or a ref (per-element, used by the hero portrait). Adds `.in` immediately for above-the-fold elements on mount, then observes the rest with `IntersectionObserver` (15% threshold), or reveals everything instantly under `prefers-reduced-motion`. |
 | `src/pages/Home/index.tsx` | Composes the 15 section components in order. |
 | `src/pages/Home/*.tsx` | One presentational section each; the interactive ones (`Journey`, `Philosophy`, `Booking`, `FAQ`) own their own hooks/state. |
 | `src/index.css` | Entire design system: OKLCH tokens, light/dark themes, RTL handling, reveal/motion classes, responsive rules. |
@@ -86,7 +87,7 @@ flowchart TD
 1. **Translation flow** — every visible string is a key in `I18N`. A component calls `const { t } = useSite()` and renders `t("some_key")`. `t()` looks up the entry and returns `entry[lang]` (fallback: `entry.en`, then the key itself). Changing `lang` re-renders the tree through context.
 2. **Journey flow** — `JOURNEY` data is mapped twice in `Journey.tsx`: a sticky stage card reflects the currently-active milestone, and a scroll-linked timeline list drives which one is active via an `IntersectionObserver`-style scroll calculation (closest cell to `45vh`). The progress bar height and active index are updated inside a `requestAnimationFrame` throttle.
 3. **Theme/lang persistence flow** — `SiteProvider` reads `localStorage` (`ya-lang`, `ya-theme`) lazily on init; `useEffect`s write them back and update `<html data-theme|lang|dir>`.
-4. **Reveal animation flow** — `RootLayout` observes elements with `reveal`-family classes; when they cross a 15% threshold it adds `.in`, triggering CSS transitions. `prefers-reduced-motion` forces everything visible without observer.
+4. **Reveal animation flow** — `RootLayout` runs `useRevealOnScroll(REVEAL_SELECTOR)`, an exhaustive list of every `.in`-gated class (`.reveal`, `.reveal-blur`, `.reveal-left`, `.reveal-right`, `.stagger`, `.image-reveal`, `.tech-line`, `.who-thread`, `.phil-stmt`, `.teach-row`, `.trial-box`, `.j-cell`, `.hero-reveal`, `.hero-visual`). The hook adds `.in` immediately to anything above the fold at mount and observes the rest at a 15% threshold. `prefers-reduced-motion` (or missing `IntersectionObserver`) forces everything visible without observing. `Hero` additionally binds the hook to its portrait `<img>` ref so the image is revealed on mount, never gated on a scroll event.
 5. **Public-JSON flow** — `useJson(path)` fetches static JSON from `public/` (typed, cached per component). `Footer.tsx` renders the real LinkedIn/GitHub/WhatsApp URLs from `contacts.json`; `Experience.tsx` renders the bilingual graduation-project card from `update-project.json`, falling back to translated copy while loading.
 6. **Image viewer flow** — every zoomable photo is rendered by `ExpandableImage` (a button with a view hint). Clicking mounts the shared `Lightbox`, which locks body scroll, traps focus on the close button, and dismisses on Escape, backdrop click, or the close button.
 
@@ -96,7 +97,7 @@ flowchart TD
 2. Browser loads the bundled JS/CSS + Google Fonts.
 3. `main.tsx` mounts `<App/>`; `SiteProvider` initializes state from `localStorage` and immediately rewrites `<html lang|dir|data-theme>`.
 4. `HomePage` renders all 15 sections.
-5. Reveal observer animates sections in as the user scrolls; Journey and Philosophy sections run their own scroll listeners.
+5. Reveal animation (`useRevealOnScroll`) animates sections in as the user scrolls; Journey and Philosophy sections run their own scroll listeners.
 6. On submit of the booking form, Zod validates; on success React flips to the success screen. **Nothing leaves the browser.**
 
 ## Dependency Graph

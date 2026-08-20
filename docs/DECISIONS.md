@@ -99,7 +99,7 @@ Accepted.
 Design-Contract requires a continuous "storytelling" scroll experience (sticky journey timeline, philosophy SVG stroke trace, reveal-on-scroll).
 
 ### Decision
-`RootLayout` runs one `IntersectionObserver` over `.reveal`-family elements. Journey and Philosophy sections implement their own scroll listeners (Journey with a `requestAnimationFrame` throttle; Philosophy with direct `scroll` handler + `prefers-reduced-motion` guard and SVG `getTotalLength` — note the JS and CSS both use a `1200` dash value).
+`RootLayout` runs the shared `useRevealOnScroll` hook over an exhaustive `.reveal`-family selector (adding `.in` on mount for above-the-fold elements and observing the rest with a single `IntersectionObserver` at a 15% threshold). Journey and Philosophy sections implement their own scroll listeners (Journey with a `requestAnimationFrame` throttle; Philosophy with direct `scroll` handler + `prefers-reduced-motion` guard and SVG `getTotalLength` — note the JS and CSS both use a `1200` dash value).
 
 ### Reason
 No animation library chosen (see first decision); this achieves the contract's feel with zero dependencies.
@@ -192,7 +192,7 @@ The `vercel-react-best-practices` skill (maintained by Vercel Engineering) was a
 Applied these rules:
 - **`bundle-preload` / `rendering-resource-hints`** — `<link rel="preload" as="image" fetchpriority="high">` for the LCP hero portrait in `index.html`.
 - **`client-swr-dedup` / `js-cache-function-results`** — `useJson` now dedupes concurrent fetches per path via a module-level promise cache and allows retries after failures.
-- **`rerender-dependencies`** — `RootLayout`'s reveal observer re-runs only when `prefers-reduced-motion` flips, not on `children` identity.
+- **`rerender-dependencies`** — `RootLayout`'s `useRevealOnScroll` re-runs only when `prefers-reduced-motion` flips, not on `children` identity.
 - **`js-batch-dom-css`** — `Nav` and `MobileCTA` scroll handlers throttled to one `requestAnimationFrame` pass per frame (passive listeners kept).
 - **`rendering-hoist-jsx`** — `NAV_LINKS` and the booking form's `INITIAL_FORM` hoisted to module scope (deduped desktop/mobile links and the reset action).
 - **`rerender-split-combined-hooks` / `rerender-functional-setstate`** — booking form moved from one spread-update `useState` object to a `useReducer` with a single `field`/`reset` action.
@@ -200,7 +200,7 @@ Applied these rules:
 - **New shared hook `usePrefersReducedMotion`** (`src/hooks/usePrefersReducedMotion.ts`) replaces the duplicated inline `window.matchMedia("(prefers-reduced-motion: reduce)")` checks in Hero, Journey, Philosophy, Lightbox, RootLayout, and all three hero slogan components (Typewriter, RotatingSlogan, DecryptedSlogan). Reduced-motion is now reactive mid-session instead of read-once.
 
 Deliberately **not** applied:
-- **`bundle-dynamic-imports`** — the bundle is small (~357 kB JS gzipped to ~108 kB) and `RootLayout`'s mount-time observer owns every `.reveal` element; lazily-mounted sections would not be re-observed and would lose their reveal animation. Skipped to preserve the reveal system.
+- **`bundle-dynamic-imports`** — the bundle is small (~357 kB JS gzipped to ~108 kB) and `RootLayout`'s `useRevealOnScroll` sweep owns every `.in`-gated element; lazily-mounted sections would not be re-observed and would lose their reveal animation. Skipped to preserve the reveal system.
 - **`rendering-content-visibility`** — `content-visibility: auto` applies paint containment, which would clip the aurora ribbons and section glows that intentionally bleed across boundaries (a signature of the design). Skipped.
 
 ### Status

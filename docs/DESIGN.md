@@ -158,7 +158,7 @@ Fixed bottom sticky bar (glass, top border, safe-area padding) that slides up wh
 
 ## Motion & Reveal System
 
-Driven by `RootLayout`'s single `IntersectionObserver` adding `.in`. Classes:
+Driven by the shared `useRevealOnScroll` hook: `RootLayout` sweeps an exhaustive selector and adds `.in` immediately for above-the-fold elements at mount, then observes the rest with a single `IntersectionObserver` (15% threshold). `Hero` also binds the hook to the portrait `<img>` ref so it is revealed on mount. Under `prefers-reduced-motion` every matched element is revealed instantly. Classes:
 
 | Class | Effect |
 |---|---|
@@ -167,7 +167,7 @@ Driven by `RootLayout`'s single `IntersectionObserver` adding `.in`. Classes:
 | `.stagger > *` | children fade up with 80ms cascade |
 | `.image-reveal` | `clip-path` wipe (RTL-mirrored) |
 | `.tech-line` | scaleX draw (RTL origin) |
-| `.hero-reveal` / `.hero-visual` | animated entrance with delays (not observer-gated) |
+| `.hero-reveal` / `.hero-visual` | animated entrance with delays (covered by the global sweep; above the fold they get `.in` on mount) |
 | `.who-thread` | vertical scaleY draw |
 | `.hero-h1-mask` | masked line rise |
 | `.hero-image-motion` | gentle 7s float |

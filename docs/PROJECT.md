@@ -56,10 +56,12 @@ Teaching philosophy: **"Don't just learn code. Learn to think."**
 │   ├── vite-env.d.ts
 │   ├── context/SiteContext.tsx# lang/theme state + t() translation helper
 │   ├── hooks/useJson.ts       # tiny typed fetch helper for static public/*.json
+│   ├── hooks/useRevealOnScroll.ts # shared .in-class reveal trigger (IO + on-mount) 
+│   ├── hooks/usePrefersReducedMotion.ts # reactive prefers-reduced-motion guard
 │   ├── data/
 │   │   ├── i18n.ts            # 195-key EN/AR translation dictionary
 │   │   └── journey.ts         # 11 milestone journey timeline (bilingual)
-│   ├── layouts/RootLayout.tsx # global shell + IntersectionObserver reveal setup
+│   ├── layouts/RootLayout.tsx # global shell + reveal sweep via useRevealOnScroll
 │   ├── components/
 │   │   ├── Nav.tsx            # sticky nav: scrolled state, burger, theme/lang toggles
 │   │   ├── Footer.tsx         # brand, site links, connect links (from contacts.json), legal bar
@@ -78,7 +80,7 @@ Teaching philosophy: **"Don't just learn code. Learn to think."**
 
 1. **SiteContext** (`src/context/SiteContext.tsx`) — the only global state. Exposes `lang` (default `"ar"`), `theme` (light/dark), `toggleLang()`, `toggleTheme()`, and `t(key)`. Persists to `localStorage` (`ya-lang`, `ya-theme`) and applies `lang`, `dir`, `data-theme` attributes to `<html>`.
 2. **i18n dictionary** (`src/data/i18n.ts`) — every copy string as `{ en, ar }`. Used via `t()`.
-3. **RootLayout** — page shell; runs the reveal-element IntersectionObserver (classes `.reveal`, `.reveal-blur`, `.hero-reveal`, `.hero-visual`, `.image-reveal`, `.tech-line`, `.who-thread`).
+3. **RootLayout** — page shell; runs the reveal sweep via the shared `useRevealOnScroll` hook over an exhaustive selector (`.reveal`, `.reveal-blur`, `.reveal-left`, `.reveal-right`, `.stagger`, `.image-reveal`, `.tech-line`, `.who-thread`, `.phil-stmt`, `.teach-row`, `.trial-box`, `.j-cell`, `.hero-reveal`, `.hero-visual`). Adds `.in` on mount for above-the-fold elements, observes the rest with `IntersectionObserver`, and reveals everything instantly under `prefers-reduced-motion`.
 4. **Home sections** (`src/pages/Home/*`) — 15 section components composed in `Home/index.tsx` (Hero, About, Journey, Education, Experience, WhatIDo, WhyProgramming, Philosophy, HowITeach, WhatLearn, Proof, TrialCTA, Booking, FAQ).
 5. **Booking form** (`src/pages/Home/Booking.tsx`) — Zod-validated lead form. **Success state only — nothing is submitted anywhere.**
 

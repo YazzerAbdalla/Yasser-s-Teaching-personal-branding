@@ -25,7 +25,7 @@ Small one-lines in sections like `/** Hero component. */` are common as a second
 ## Folder / Module Structure
 
 - `src/components/` — shared chrome components (Nav, Footer, MobileCTA) + reusable primitives (Lightbox, ExpandableImage).
-- `src/hooks/` — small shared hooks (`useJson`, the typed fetch helper for static `public/*.json`; `usePrefersReducedMotion`, the shared reduced-motion guard).
+- `src/hooks/` — small shared hooks (`useJson`, the typed fetch helper for static `public/*.json`; `usePrefersReducedMotion`, the shared reduced-motion guard; `useRevealOnScroll`, the shared `.in`-trigger engine for the reveal system).
 - `src/pages/Home/` — one file per landing section + `index.tsx` that composes them.
 - `src/context/` — global context (one file, exports provider + hook).
 - `src/layouts/` — page shells.
@@ -84,7 +84,7 @@ Static content lists are declared as module-level `const` arrays typed with loca
 - RTL: the rule-writing style is `inset-inline-start/end`, `margin-inline`, `[dir="rtl"]` override blocks. Avoid hardcoded `left/right` in new code.
 - Reduced motion: final `@media (prefers-reduced-motion: reduce)` block forces instant transitions and full visibility.
 - Responsive: mobile-first grid layouts; breakpoints at `920px` and `560px`, collapsing numbered lists and grids to single-column.
-- Animations are driven by an `.in` class added by `RootLayout`'s observer (`.reveal`, `.reveal-blur`, `.image-reveal`, `.stagger`, `.tech-line`, `.hero-reveal`, `.hero-visual`, `.who-thread`).
+- Animations are driven by an `.in` class added by the shared `useRevealOnScroll` hook (`.reveal`, `.reveal-blur`, `.reveal-left`, `.reveal-right`, `.image-reveal`, `.stagger`, `.tech-line`, `.hero-reveal`, `.hero-visual`, `.who-thread`, `.phil-stmt`, `.teach-row`, `.trial-box`, `.j-cell`).
 
 ## Validation
 
