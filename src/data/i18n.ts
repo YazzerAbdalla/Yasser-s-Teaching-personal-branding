@@ -25,8 +25,8 @@ export const I18N: I18nDictionary = {
   nav_experience: { en: "Experience", ar: "الخبرة" },
   nav_cta: { en: "Book a Free Trial", ar: "احجز حصة مجانية" },
   hero_eyebrow: { en: "Welcome to Your Next Chapter", ar: "مرحباً بك في فصلك القادم" },
-  hero_h1a: { en: "Build the skills that", ar: "ابنِ المهارات التي" },
-  hero_h1b: { en: "build your future.", ar: "تصنع مستقبلك." },
+  hero_h1a: { en: "Build the skills that", ar: "ابنِ المهارات التي تصنع" },
+  hero_h1b: { en: "build your future.", ar: "مستقبلك." },
   hero_lead: {
     en: "Programming & AI education for high-school students. Learn. Understand. Build.",
     ar: "تعليم البرمجة والذكاء الاصطناعي لطلاب الثانوية. تعلّم. افهم. ابنِ.",
