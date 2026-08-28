@@ -57,8 +57,8 @@ function formReducer(
  * failure must never block the success screen or surface to the visitor. */
 async function notifyTelegram(data: BookingFormData, lang: string) {
   try {
-    const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-    const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+    const BOT_TOKEN = import.meta.env.TELEGRAM_BOT_TOKEN;
+    const CHAT_ID = import.meta.env.TELEGRAM_CHAT_ID;
     const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
 
     const formattedText = `✉️ *New Registration Details*
