@@ -13,10 +13,55 @@
 declare const process: { env: Record<string, string | undefined> };
 
 import { z } from "zod";
-import {
-  buildTelegramMessage,
-  type TelegramPayload,
-} from "../server/telegram";
+
+// --- Inlined from server/telegram.ts to keep Vercel function self-contained ---
+// Vercel bundles each /api file in isolation; importing from ../server breaks
+// in production (ERR_MODULE_NOT_FOUND: Cannot find module '/var/task/server/telegram').
+export interface TelegramPayload {
+  student?: string;
+  parent?: string;
+  phone?: string;
+  grade?: string;
+  experience?: string;
+  time?: string;
+  message?: string;
+  lang?: string;
+  submittedAt?: string;
+}
+
+function esc(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatTime(iso?: string): string {
+  if (!iso) return new Date().toLocaleString();
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
+}
+
+function buildTelegramMessage(p: TelegramPayload): string {
+  const lines: string[] = [];
+  lines.push("🔔 <b>New Portfolio Application</b>");
+  lines.push("");
+  lines.push(`👤 <b>Student:</b> ${esc(p.student ?? "—")}`);
+  lines.push(`🧑 <b>Parent:</b> ${esc(p.parent ?? "—")}`);
+  lines.push(`📞 <b>Phone:</b> ${esc(p.phone ?? "—")}`);
+  if (p.grade) lines.push(`🎓 <b>Grade:</b> ${esc(p.grade)}`);
+  if (p.experience) lines.push(`💻 <b>Experience:</b> ${esc(p.experience)}`);
+  if (p.time) lines.push(`🕒 <b>Preferred time:</b> ${esc(p.time)}`);
+  if (p.message) {
+    lines.push("");
+    lines.push(`💬 <b>Message:</b>`);
+    lines.push(esc(p.message));
+  }
+  lines.push("");
+  lines.push(`🕐 Submitted at: ${formatTime(p.submittedAt)}`);
+  return lines.join("\n");
+}
 
 // ---------------------------------------------------------------------------
 // Validation (Zod, reused from project dependencies)
