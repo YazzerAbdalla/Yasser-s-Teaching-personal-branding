@@ -234,7 +234,16 @@ export const I18N: I18nDictionary = {
   time_opt3: { en: "Weekend", ar: "عطلة نهاية الأسبوع" },
   time_opt4: { en: "Flexible", ar: "مرن" },
   book_submit: { en: "Book Free Trial", ar: "احجز الحصة المجانية" },
+  book_submitting: { en: "Sending…", ar: "جارٍ الإرسال…" },
   form_err: { en: "Please fill in the required fields.", ar: "يرجى ملء الحقول المطلوبة." },
+  form_phone_invalid: {
+    en: "Phone number may contain only digits, + and -.",
+    ar: "رقم الهاتف يجب أن يحتوي على أرقام و + و - فقط.",
+  },
+  form_submit_error: {
+    en: "Something went wrong. Please try again.",
+    ar: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+  },
   form_note: { en: "Free · One lesson · No commitment", ar: "مجانية · حصة واحدة · بدون التزام" },
   success_h: { en: "You're In.", ar: "تمّ استلام طلبك!" },
   success_p: {

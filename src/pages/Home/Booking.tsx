@@ -1,9 +1,9 @@
 /**
  * @fileoverview Booking form section — validated with Zod for robust input validation.
- * Displays interactive fields and switches to a success screen upon valid submission.
- * On a valid submit it also posts the lead to the local `/api/telegram-notify`
- * endpoint (Vite dev/preview middleware) as a best-effort Telegram notification;
- * lead capture never depends on the notification succeeding.
+ * Displays interactive fields and switches to a success screen only after the
+ * server confirms the Telegram notification. Submissions are sent to the
+ * server-side `/api/telegram-notify` endpoint so the bot token never reaches
+ * the browser.
  */
 
 import { useReducer, useState, type FormEvent } from "react";
@@ -16,7 +16,11 @@ import { useSite } from "../../context/SiteContext";
 const bookingSchema = z.object({
   student: z.string().trim().min(1, "Student name is required"),
   parent: z.string().trim().min(1, "Parent name is required"),
-  phone: z.string().trim().min(1, "Phone / WhatsApp is required"),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Phone / WhatsApp is required")
+    .regex(/^[\d+\-]+$/, "Phone must contain only digits, + and -"),
   grade: z.string().optional(),
   experience: z.string().optional(),
   time: z.string().optional(),
@@ -53,41 +57,7 @@ function formReducer(
   }
 }
 
-/** Fire-and-forget Telegram notification. Best-effort: a network or server
- * failure must never block the success screen or surface to the visitor. */
-async function notifyTelegram(data: BookingFormData, lang: string) {
-  try {
-    const BOT_TOKEN = import.meta.env.TELEGRAM_BOT_TOKEN;
-    const CHAT_ID = import.meta.env.TELEGRAM_CHAT_ID;
-    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
 
-    const formattedText = `✉️ *New Registration Details*
-      👤 *Student:* ${data.student}
-      👥 *Parent:* ${data.parent}
-      📞 *Phone:* ${data.phone}
-      🎓 *Grade:* ${data.grade}
-      💻 *Experience:* ${data.experience}
-      🌐 *Language:* ${lang}
-      ⏰ *Time:* ${data.time}
-      💬 *Message:* ${data.message}`;
-
-    const telegramPayload = {
-      chat_id: CHAT_ID,
-      text: formattedText,
-      parse_mode: "Markdown", // Optional: allows bold text using asterisks
-    };
-
-    await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(telegramPayload),
-    });
-  } catch {
-    /* best-effort only — notification failures are logged server-side */
-  }
-}
 
 /**
  * Booking component.
@@ -99,29 +69,67 @@ export default function Booking() {
 
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     // Validate with Zod safeParse
     const result = bookingSchema.safeParse(formData);
 
     if (!result.success) {
-      setError(t("form_err"));
+      const fieldErrors = result.error.flatten().fieldErrors;
+      const phoneIssue = fieldErrors.phone?.[0];
+      const isPhoneRegexError =
+        typeof phoneIssue === "string" &&
+        phoneIssue.includes("only digits");
+      setError(t(isPhoneRegexError ? "form_phone_invalid" : "form_err"));
       return;
     }
 
+    setIsSubmitting(true);
     setError(null);
-    // Post the lead to the Telegram-notify endpoint (best-effort) and always
-    // show the success screen — the notification must never gate the UX.
-    void notifyTelegram(formData, lang);
-    setSubmitted(true);
+
+    try {
+      const response = await fetch("/api/telegram-notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          student: formData.student,
+          parent: formData.parent,
+          phone: formData.phone,
+          grade: formData.grade,
+          experience: formData.experience,
+          time: formData.time,
+          message: formData.message,
+          lang,
+          submittedAt: new Date().toISOString(),
+        }),
+      });
+
+      const body = (await response.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+      } | null;
+
+      if (!response.ok || body?.success !== true) {
+        throw new Error(body?.message || "Failed to submit the booking request.");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Booking submission failed:", err);
+      setError(t("form_submit_error"));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     dispatch({ type: "reset" });
     setError(null);
     setSubmitted(false);
+    setIsSubmitting(false);
   };
 
   return (
@@ -186,6 +194,9 @@ export default function Booking() {
                     autoComplete="tel"
                     required
                     placeholder={t("ph_phone")}
+                    pattern="[\d+\-]+"
+                    inputMode="tel"
+                    title={t("form_phone_invalid")}
                     value={formData.phone}
                     onChange={(e) =>
                       dispatch({
@@ -292,8 +303,10 @@ export default function Booking() {
               <button
                 className="btn btn-primary btn-lg book-submit"
                 type="submit"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
               >
-                {t("book_submit")}
+                {isSubmitting ? t("book_submitting") : t("book_submit")}
               </button>
               {error ? (
                 <p

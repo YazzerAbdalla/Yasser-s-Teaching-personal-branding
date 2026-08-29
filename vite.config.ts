@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { sendTelegramNotification, type TelegramPayload } from "./server/telegram";
+import { sendTelegramNotification, type TelegramPayload } from "./server/telegram.ts";
 
 /** Minimal shapes (no @types/node dependency) for the middleware handler. */
 interface ReqLike {
@@ -20,10 +20,16 @@ interface NotifyServer {
 }
 
 /** Dev/preview-only API that forwards booking-form notifications to a Telegram
- * bot. The bot token and chat id are read from the environment at request time
+ * bot. Mirrors the Vercel serverless function at /api/telegram-notify.ts so
+ * local dev and production share the same contract:
+ *   - POST only, else 405
+ *   - Validates { student, parent, phone } required, trims, 400 on invalid
+ *   - 500 if TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured
+ *   - 502 if Telegram rejects the message, 200 { success: true } on success
+ * The bot token and chat id are read from the environment at request time
  * (non-`VITE_` variables only), so they stay server-side and never reach the
- * client bundle. In production, the same endpoint must be provided by the host
- * (e.g. a serverless function) — see docs/DEVELOPMENT.md. */
+ * client bundle. In production, the same endpoint is provided by Vercel
+ * (api/telegram-notify.ts) — see docs/DEVELOPMENT.md. */
 function telegramNotifyPlugin(): Plugin {
   const readPayload = (raw: string): TelegramPayload | null => {
     try {
@@ -33,12 +39,29 @@ function telegramNotifyPlugin(): Plugin {
     }
   };
 
+  const phoneRegex = /^[\d+\-]+$/;
+  const isValidPayload = (p: TelegramPayload | null): boolean => {
+    if (!p) return false;
+    const req = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+    const phoneOk =
+      typeof p.phone === "string" &&
+      p.phone.trim().length > 0 &&
+      phoneRegex.test(p.phone.trim());
+    return req(p.student) && req(p.parent) && phoneOk;
+  };
+
   const attach = (server: NotifyServer) => {
     server.middlewares.use("/api/telegram-notify", (req, res) => {
       if (req.method !== "POST") {
         res.statusCode = 405;
         res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify({ ok: false }));
+        res.setHeader("Allow", "POST");
+        res.end(
+          JSON.stringify({
+            success: false,
+            message: "Method not allowed. Use POST.",
+          })
+        );
         return;
       }
 
@@ -52,9 +75,37 @@ function telegramNotifyPlugin(): Plugin {
         if (!payload) {
           res.statusCode = 400;
           res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ ok: false }));
+          res.end(
+            JSON.stringify({
+              success: false,
+              message: "Invalid request body.",
+            })
+          );
           return;
         }
+
+        if (!isValidPayload(payload)) {
+          res.statusCode = 400;
+          res.setHeader("Content-Type", "application/json");
+          res.end(
+            JSON.stringify({
+              success: false,
+              message: "Missing or invalid fields. Required: student, parent, phone.",
+            })
+          );
+          return;
+        }
+
+        // Trim string fields to match server-side validation
+        (["student", "parent", "phone", "grade", "experience", "time", "message", "lang"] as const).forEach(
+          (k) => {
+            const v = payload[k];
+            if (typeof v === "string") {
+              const trimmed = v.trim();
+              (payload as Record<string, unknown>)[k] = trimmed || undefined;
+            }
+          }
+        );
 
         const env = loadEnv(
           server.config?.mode ?? "development",
@@ -64,14 +115,18 @@ function telegramNotifyPlugin(): Plugin {
         const token = env.TELEGRAM_BOT_TOKEN;
         const chatId = env.TELEGRAM_CHAT_ID;
 
-        // No credentials configured → skip quietly (never break the form UX).
         if (!token || !chatId) {
-          console.warn(
-            "[telegram] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set — notification skipped."
+          console.error(
+            "[telegram] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured."
           );
-          res.statusCode = 200;
+          res.statusCode = 500;
           res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ ok: true, skipped: true }));
+          res.end(
+            JSON.stringify({
+              success: false,
+              message: "Telegram service is not configured.",
+            })
+          );
           return;
         }
 
@@ -81,7 +136,12 @@ function telegramNotifyPlugin(): Plugin {
             console.error("[telegram] Telegram API rejected the message.");
             res.statusCode = 502;
             res.setHeader("Content-Type", "application/json");
-            res.end(JSON.stringify({ ok: false }));
+            res.end(
+              JSON.stringify({
+                success: false,
+                message: "Unable to send booking notification.",
+              })
+            );
             return;
           }
           console.log(
@@ -90,7 +150,7 @@ function telegramNotifyPlugin(): Plugin {
           );
           res.statusCode = 200;
           res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ ok: true }));
+          res.end(JSON.stringify({ success: true }));
         } catch (err) {
           console.error(
             "[telegram] Network error sending notification:",
@@ -98,7 +158,12 @@ function telegramNotifyPlugin(): Plugin {
           );
           res.statusCode = 502;
           res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ ok: false }));
+          res.end(
+            JSON.stringify({
+              success: false,
+              message: "Unable to send booking notification.",
+            })
+          );
         }
       });
     });
